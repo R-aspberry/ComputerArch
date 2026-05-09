@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include <stdlib.h>
+#include <stdio.h>
 
 struct HardwareMemory* mem; // Global pointer to the memory
 
@@ -11,6 +13,7 @@ struct HardwareMemory {
 };
 
 void init_memory() {
+    mem = (struct HardwareMemory*)malloc(sizeof(struct HardwareMemory));
     for(int i = 0; i < 1024; i++) {
         mem->instruction_memory[i] = 0;
     }
