@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 struct RegisterFile* rf; // Global pointer to the register file
 
@@ -10,6 +11,8 @@ struct RegisterFile {
 };
 
 void init_register_file() {
+    rf = (struct RegisterFile*)malloc(sizeof(struct RegisterFile));
+
     for(int i = 0; i < 64; i++) {
         rf->GPRS[i] = 0;
     }
