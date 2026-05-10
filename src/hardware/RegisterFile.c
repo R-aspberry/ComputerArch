@@ -1,3 +1,4 @@
+#include "registerfile.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -20,7 +21,7 @@ void init_register_file() {
     rf->PC = 0;
 }
 
-void write_gp_register(int index, int8_t value) {
+void write_gprs(int index, int8_t value) {
     if (index < 0 || index > 63) {
         printf("Error: Register index %d out of bounds.\n", index);
         return;
@@ -33,7 +34,7 @@ void write_gp_register(int index, int8_t value) {
     rf->GPRS[index] = value;
 }
 
-int8_t read_gp_register(int index) {
+int8_t read_gprs(int index) {
     if (index < 0 || index > 63) {
         printf("Error: Register index %d out of bounds.\n", index);
         return 0;
@@ -41,7 +42,10 @@ int8_t read_gp_register(int index) {
     return rf->GPRS[index];
 }
 
-void update_sreg(int c, int v, int n, int s, int z) {
+//no need for this function 5ales
+
+/*
+void update_sreg(int c, int v, int n, int s, int z) {   //if i pass c=0 it will not get updated
     int8_t new_sreg = 0;
     
     if (c) new_sreg |= (1 << 4); // Bit 4
@@ -55,8 +59,8 @@ void update_sreg(int c, int v, int n, int s, int z) {
     
     rf->SREG = new_sreg;
 }
-
-void update_sreg_c(int c) {
+*/
+void update_c(int c) {
     if (c) {
         rf->SREG |= (1 << 4); // Set bit 4
     } else {
@@ -64,7 +68,7 @@ void update_sreg_c(int c) {
     }
 }
 
-void update_sreg_v(int v) {
+void update_v(int v) {
     if (v) {
         rf->SREG |= (1 << 3); // Set bit 3
     } else {
@@ -72,7 +76,7 @@ void update_sreg_v(int v) {
     }
 }
 
-void update_sreg_n(int n) {
+void update_n(int n) {
     if (n) {
         rf->SREG |= (1 << 2); // Set bit 2
     } else {
@@ -80,7 +84,7 @@ void update_sreg_n(int n) {
     }
 }
 
-void update_sreg_s(int s) {
+void update_s(int s) {
     if (s) {
         rf->SREG |= (1 << 1); // Set bit 1
     } else {
@@ -88,7 +92,7 @@ void update_sreg_s(int s) {
     }
 }
 
-void update_sreg_z(int z) {
+void update_z(int z) {
     if (z) {
         rf->SREG |= (1 << 0); // Set bit 0
     } else {
