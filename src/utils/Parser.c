@@ -1,31 +1,8 @@
 // File reader & bit-concatenator
 // ...implementation details...
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
-#include <stdint.h>
+#include "parser.h"
 
-#define INSTRUCTION_MEMORY_SIZE 1024
-
-// Opcodes from 0 to 11 as per Page 14 of project description
-#define OP_ADD  0
-#define OP_SUB  1
-#define OP_MUL  2
-#define OP_MOVI 3
-#define OP_BEQZ 4
-#define OP_ANDI 5
-#define OP_EOR  6
-#define OP_BR   7
-#define OP_SLC  8
-#define OP_SRC  9
-#define OP_LDR  10
-#define OP_STR  11
-
-#define OPCODE_SHIFT 12  //raghad i chnaged this from 10 to 12 because 4 bits for opcode
-#define R1_SHIFT     6
-
-uint16_t instruction_memory[INSTRUCTION_MEMORY_SIZE];
+uint16_t instruction_memory[INSTRUCTION_MEMORY_SIZE];    //why?? shouldnt we use the one in memory.c  also no need for main here if done with testing
 
 int get_opcode(const char* mnemonic) {
     if (strcmp(mnemonic, "ADD") == 0) return OP_ADD;
@@ -80,7 +57,7 @@ void normalize_separators(char* str) {
     }
 }
 
-int parse_assembly_file(const char* filename) {
+int parse_assembly_file(const char* filename) {   //maybe pass the instruction mem as a parameter 
     FILE* file;
     char line[256];
     int address = 0;
@@ -176,7 +153,7 @@ int parse_assembly_file(const char* filename) {
             binary_instruction |= (imm6 & 0x3F);
         }
         // LDR and STR
-        else if (opcode == OP_LDR || opcode == OP_STR) {
+        else if (opcode == OP_LDR || opcode == OP_STR) {  //okay but why arent they with the other i formats
             char reg1[4];
             int addr;
             int r1;
@@ -188,7 +165,7 @@ int parse_assembly_file(const char* filename) {
             
             r1 = get_register_number(reg1);
             
-            if (r1 < 0 || r1 > 15) {
+            if (r1 < 0 || r1 > 15) {   //why ?? supposed to be 0 to 63
                 printf("WARNING: Invalid R1 register %s (must be R0-R15) at address %d\n", reg1, address);
                 continue;
             }
@@ -199,13 +176,13 @@ int parse_assembly_file(const char* filename) {
             binary_instruction |= (addr6 & 0x3F);
         }
         
-        instruction_memory[address] = binary_instruction;
+        instruction_memory[address] = binary_instruction;   //mem->instruction_memory[address] = binary_instruction;
         address++;
         parsed_count++;
     }
     
     fclose(file);
-    return parsed_count;
+    return parsed_count;  //instruction count?? why are we returning it? testing?
 }
 
 int main(int argc, char* argv[]) {

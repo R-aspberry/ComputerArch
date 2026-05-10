@@ -1,6 +1,8 @@
 // Arithmetic/Logic & Flag calculations
 // ...implementation details...
-//Arithmetic and Logic Part
+//Arithmetic and Logic Part    
+
+//i think we need to make them all return int8_t  but im not sure signed or unsigned 
 int add(int op1, int op2){
     return op1 + op2; 
 }
