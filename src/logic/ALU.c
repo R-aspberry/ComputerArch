@@ -1,49 +1,131 @@
-#include "alu.h"
-// Arithmetic/Logic & Flag calculations
-// ...implementation details...
-//Arithmetic and Logic Part    
+#include <stdint.h>
+#include <stdio.h>
 
-//i think we need to make them all return int8_t  but im not sure signed or unsigned 
-int add(int op1, int op2){
-    return op1 + op2; 
-}
-int subtract(int op1, int op2){
-    return op1 - op2;
-}
+int zeroFlag = 0;
+int negativeFlag = 0;
+int overflow = 0;
+int carry = 0;
+int sign = 0;
 
-int multiply(int op1, int op2){
-    return op1 * op2;
-}
-
-int and(int op1, int op2){
-    return op1 & op2;
+int calc_overflowAdd(int8_t op1, int8_t op2){
+    //overflow occurs if two positive numbers yield a negative result or two negative numbers yield a positive result
+    if ((op1 > 0 && op2 > 0 && (int8_t)(op1 + op2) < 0) ||
+        (op1 < 0 && op2 < 0 && (int8_t)(op1 + op2) > 0)) {
+        return 1;
+    }
+    return 0;
 }
 
-int eor(int op1, int op2){   //salma this is xnor i think xor is just op1 ^ op2
-    return (~op1 & op2) | (op1 & ~op2);
-}
-//the shifts are based on registers being 8 bits. 
-//should I use 32 because that is the size of the int?
-int shl_circ(int op, int shift){
-    int remain = 8-shift;
-    return (op<<shift) | (op>>remain);
-}
-
-int shr_circ(int op, int shift){
-    int remain = 8-shift;
-    return (op>>shift) | (op<<remain);
+int calc_overflowSub(int8_t op1, int8_t op2){
+    //overflow occurs if a positive number minus a negative number yields a negative result or a negative number minus a positive number yields a positive result
+    if ((op1 > 0 && op2 < 0 && (int8_t)(op1 - op2) < 0) ||
+        (op1 < 0 && op2 > 0 && (int8_t)(op1 - op2) > 0)) {
+        return 1;
+    }
+    return 0;
 }
 
-//Flag Calculation Part (minus overflow) 
-int zeroFlag(int op){
-return op == 0;
+void printFlags() {
+    printf("ZF=%d NF=%d OF=%d CF=%d SF=%d\n",
+           zeroFlag, negativeFlag, overflow, carry, sign);
 }
 
-int negativeFlag(int op){
-    return op < 0; 
+int16_t add(int8_t op1, int8_t op2){
+    int8_t result = op1 + op2;
+
+    zeroFlag = (result == 0);
+    negativeFlag = (result < 0);
+    overflow = calc_overflowAdd(op1, op2);
+    carry = ((uint8_t)op1 + (uint8_t)op2) > 255;
+    sign = negativeFlag ^ overflow;
+
+    return (int16_t)result;
 }
 
-//TODO: Overflow and Carry Flags. Sign is just an XOR of these two 
-//I just need to know the data type. Is it 32-bit ints and I will just look at bit 9 
-//to know if overflow occured assuming 8 bits? 
+int16_t subtract(int8_t op1, int8_t op2){
+    int8_t result = op1 - op2;
 
+    zeroFlag = (result == 0);
+    negativeFlag = (result < 0);
+    overflow = calc_overflowSub(op1, op2);
+    carry = ((uint8_t)op1 < (uint8_t)op2);
+    sign = negativeFlag ^ overflow;
+
+    return (int16_t)result;
+}
+
+int16_t multiply(int8_t op1, int8_t op2){
+    return (int16_t)(op1 * op2);
+}
+
+int16_t and(int8_t op1, int8_t op2){
+    return (int16_t)(op1 & op2);
+}
+
+int16_t xor(int8_t op1, int8_t op2){
+    return (int16_t)((~op1 & op2) | (op1 & ~op2));
+}
+
+int16_t shl_circ(int8_t op, int shift){
+    uint8_t u = (uint8_t)op;
+    return (int16_t)(((u << shift) | (u >> (8 - shift))) & 0xFF);
+}
+
+int16_t shr_circ(int8_t op, int shift){
+    uint8_t u = (uint8_t)op;
+    return (int16_t)(((u >> shift) | (u << (8 - shift))) & 0xFF);
+}
+
+//only for testing, delete if u want :D
+
+int main() {
+
+    printf("========== ADD TESTS ==========\n");
+    printf("100 + 50 = %d\n", add(100, 50));
+    printFlags();
+
+    printf("\n50 + (-50) = %d\n", add(50, -50));
+    printFlags();
+
+    printf("\n120 + 120 = %d\n", add(1, 120));
+    printFlags();
+
+    printf("\n-100 + (-40) = %d\n", add(-100, -40));
+    printFlags();
+
+    printf("\n========== SUB TESTS ==========\n");
+    printf("100 - 50 = %d\n", subtract(100, 50));
+    printFlags();
+
+    printf("\n50 - 50 = %d\n", subtract(50, 50));
+    printFlags();
+
+    printf("\n50 - 100 = %d\n", subtract(50, 100));
+    printFlags();
+
+    printf("\n-120 - 20 = %d\n", subtract(-120, 20));
+    printFlags();
+
+    printf("\n========== MULTIPLY TESTS ==========\n");
+    printf("10 * 5 = %d\n", multiply(10, 5));
+    printf("-10 * 5 = %d\n", multiply(-10, 5));
+    printf("-10 * -10 = %d\n", multiply(-10, -10));
+
+    printf("\n========== AND TESTS ==========\n");
+    printf("12 & 10 = %d\n", and(12, 10));
+    printf("15 & 7 = %d\n", and(15, 7));
+
+    printf("\n========== XOR TESTS ==========\n");
+    printf("12 XOR 10 = %d\n", xor(12, 10));
+    printf("15 XOR 7 = %d\n", xor(15, 7));
+
+    printf("\n========== SHIFT LEFT CIRCULAR TESTS ==========\n");
+    printf("100 circular left shift by 2 = %d\n", shl_circ(100, 2));
+    printf("15 circular left shift by 3 = %d\n", shl_circ(15, 3));
+
+    printf("\n========== SHIFT RIGHT CIRCULAR TESTS ==========\n");
+    printf("100 circular right shift by 2 = %d\n", shr_circ(100, 2));
+    printf("15 circular right shift by 3 = %d\n", shr_circ(15, 3));
+
+    return 0;
+}
