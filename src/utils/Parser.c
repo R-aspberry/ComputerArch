@@ -1,8 +1,9 @@
 // File reader & bit-concatenator
 // ...implementation details...
 #include "parser.h"
+#include "../hardware/memory.h"
 
-uint16_t instruction_memory[INSTRUCTION_MEMORY_SIZE];    //why?? shouldnt we use the one in memory.c  also no need for main here if done with testing
+extern struct HardwareMemory* mem;
 
 int get_opcode(const char* mnemonic) {
     if (strcmp(mnemonic, "ADD") == 0) return OP_ADD;
@@ -22,7 +23,8 @@ int get_opcode(const char* mnemonic) {
 
 int get_register_number(const char* reg_str) {
     if (reg_str[0] != 'R' && reg_str[0] != 'r') return -1;
-    return atoi(reg_str + 1);
+    const char *reg_num = reg_str + 1;
+    return atoi(reg_num);
 }
 
 void trim_whitespace(char* str) {
@@ -62,9 +64,7 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
     char line[256];
     int address = 0;
     int parsed_count = 0;
-    
-    memset(instruction_memory, 0, sizeof(instruction_memory));
-    
+        
     file = fopen(filename, "r");
     if (file == NULL) {
         printf("ERROR: Cannot open file '%s'\n", filename);
@@ -79,26 +79,26 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
         if (strlen(line) == 0) {
             continue;
         }
-        
+        //leh ma syntax error w 5alas ??!!
         for (int i = 0; line[i]; i++) {
             line[i] = toupper(line[i]);
         }
         
-        char mnemonic[10];
+        char opcode_str[10];
         char args[100];
-        
-        if (sscanf(line, "%9s %[^\n]", mnemonic, args) < 1) {
+
+        if (sscanf(line, "%9s %[^\n]", opcode_str, args) < 1) {
             continue;
         }
         
-        int opcode = get_opcode(mnemonic);
+        int opcode = get_opcode(opcode_str);
         if (opcode == -1) {
-            printf("WARNING: Unknown instruction '%s' at address %d\n", mnemonic, address);
+            printf("WARNING: Unknown instruction '%s' at address %d\n", opcode_str, address);
             continue;
         }
         
         uint16_t binary_instruction = 0;
-        binary_instruction |= (opcode & 0x3F) << OPCODE_SHIFT;
+        binary_instruction |= (opcode & 0x0F) << OPCODE_SHIFT;
         
         // R-Format: ADD, SUB, MUL, EOR, BR
         if (opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || 
@@ -115,16 +115,15 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             r1 = get_register_number(reg1);
             r2 = get_register_number(reg2);
             
-            if (r1 < 0 || r1 > 15) {
-                printf("WARNING: Invalid R1 register %s (must be R0-R15) at address %d\n", reg1, address);
+            if (r1 < 0 || r1 > 63) {
+                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
                 continue;
             }
             if (r2 < 0 || r2 > 63) {
                 printf("WARNING: Invalid R2 register %s (must be R0-R63) at address %d\n", reg2, address);
                 continue;
             }
-            
-            binary_instruction |= (r1 & 0x0F) << R1_SHIFT;
+            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
             binary_instruction |= (r2 & 0x3F);
         }
         // I-Format: MOVI, BEQZ, ANDI, SLC, SRC
@@ -142,14 +141,14 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             
             r1 = get_register_number(reg1);
             
-            if (r1 < 0 || r1 > 15) {
-                printf("WARNING: Invalid R1 register %s (must be R0-R15) at address %d\n", reg1, address);
+            if (r1 < 0 || r1 > 63) {
+                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
                 continue;
             }
             
             int imm6 = imm & 0x3F;
             
-            binary_instruction |= (r1 & 0x0F) << R1_SHIFT;
+            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
             binary_instruction |= (imm6 & 0x3F);
         }
         // LDR and STR
@@ -165,18 +164,18 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             
             r1 = get_register_number(reg1);
             
-            if (r1 < 0 || r1 > 15) {   //why ?? supposed to be 0 to 63
-                printf("WARNING: Invalid R1 register %s (must be R0-R15) at address %d\n", reg1, address);
+            if (r1 < 0 || r1 > 63) {   //why ?? supposed to be 0 to 63
+                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
                 continue;
             }
             
             int addr6 = addr & 0x3F;
             
-            binary_instruction |= (r1 & 0x0F) << R1_SHIFT;
+            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
             binary_instruction |= (addr6 & 0x3F);
         }
         
-        instruction_memory[address] = binary_instruction;   //mem->instruction_memory[address] = binary_instruction;
+        write_instruction(address, binary_instruction);
         address++;
         parsed_count++;
     }
@@ -190,26 +189,28 @@ int main(int argc, char* argv[]) {
         printf("Usage: %s <assembly_file.txt>\n", argv[0]);
         return 1;
     }
-    
+
+    init_memory();
+
     int count = parse_assembly_file(argv[1]);
-    
+
     if (count < 0) {
         printf("Parse failed.\n");
         return 1;
     }
-    
+
     printf("\nParsed %d instructions successfully.\n", count);
     printf("Stored at instruction memory addresses 0 to %d\n", count - 1);
-    
+
     printf("\nInstruction Memory Contents:\n");
     for (int i = 0; i < count; i++) {
-        printf("Addr %3d: 0x%04X | ", i, instruction_memory[i]);
+        printf("Addr %3d: 0x%04X | ", i, read_instruction(i));
         for (int b = 15; b >= 0; b--) {
-            printf("%d", (instruction_memory[i] >> b) & 1);
-            if (b == 10 || b == 6) printf(" ");
+            printf("%d", (mem->instruction_memory[i] >> b) & 1);
+            if (b == 12 || b == 6) printf(" ");
         }
         printf("\n");
     }
-    
+
     return 0;
 }
