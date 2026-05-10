@@ -1,7 +1,9 @@
 #ifndef MEMORY_H
 #define MEMORY_H
 
+#include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 struct HardwareMemory {
     uint16_t instruction_memory[1024];  // 1024 x 16-bit instructions

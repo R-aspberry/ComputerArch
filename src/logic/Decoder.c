@@ -7,6 +7,15 @@
 //the pipeline badly. When 3 instructions are in the pipeline simultaneously
 // they'll overwrite each other Use a struct instead
 
+/* struct DecodedInstruction {
+    int opcode;
+    int R1;
+    int R2;
+    int immediate;
+};
+
+struct DecodedInstruction decoded_inst; // Global struct to hold the decoded instruction
+*/
 int opcode; // Global variable to hold the decoded opcode
 int R1; // Global variable to hold the first register operand
 int R2; // Global variable to hold the second register operand

@@ -1,3 +1,4 @@
+#include "alu.h"
 // Arithmetic/Logic & Flag calculations
 // ...implementation details...
 //Arithmetic and Logic Part    

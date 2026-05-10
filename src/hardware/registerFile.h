@@ -1,7 +1,9 @@
 #ifndef REGISTER_FILE_H
 #define REGISTER_FILE_H
 
+#include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 struct RegisterFile {
     uint8_t GPRS[64];   // 64 x 8-bit general purpose registers
