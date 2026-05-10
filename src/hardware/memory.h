@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#define INSTRUCTION_MEMORY_SIZE 1024
+
+
 struct HardwareMemory {
     uint16_t instruction_memory[1024];  // 1024 x 16-bit instructions
     uint8_t data_memory[2048];          // 2048 x 8-bit data bytes
