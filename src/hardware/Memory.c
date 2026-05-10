@@ -7,10 +7,6 @@ struct HardwareMemory* mem = NULL;
 
 void init_memory(void) {
     mem = (struct HardwareMemory*)malloc(sizeof(struct HardwareMemory));
-    if (mem == NULL) {
-        printf("Error: Failed to allocate memory\n");
-        return;
-    }
     
     // Initialize instruction memory to 0
     for (int i = 0; i < 1024; i++) {

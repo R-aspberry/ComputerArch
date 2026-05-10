@@ -1,0 +1,31 @@
+#ifndef REGISTER_FILE_H
+#define REGISTER_FILE_H
+
+#include <stdint.h>
+
+struct RegisterFile {
+    uint8_t GPRS[64];   // 64 x 8-bit general purpose registers
+    uint8_t SREG;       // Status register (5 bits used: C, V, N, S, Z)
+    uint16_t PC;        // 16-bit program counter
+};
+
+extern struct RegisterFile* rf;
+
+void init_register_file(void);
+
+uint8_t read_gprs(int index);
+void write_gprs(int index, uint8_t value);
+
+// Individual flag updates
+void update_c(int value);
+void update_v(int value);
+void update_n(int value);
+void update_s(int value);
+void update_z(int value);
+
+void increment_pc(void);
+void set_pc(uint16_t new_pc);
+
+uint8_t get_sreg(void);  //if we need it in prinfing 
+
+#endif

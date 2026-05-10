@@ -3,6 +3,10 @@
 #include "../hardware/Memory.c"
 #include "../hardware/RegisterFile.c"
 
+//Global variables for decoded fields — opcode, R1, R2, immediate as globals will break
+//the pipeline badly. When 3 instructions are in the pipeline simultaneously
+// they'll overwrite each other Use a struct instead
+
 int opcode; // Global variable to hold the decoded opcode
 int R1; // Global variable to hold the first register operand
 int R2; // Global variable to hold the second register operand

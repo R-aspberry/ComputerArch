@@ -26,9 +26,8 @@ int cycle = 1;
 
 void run_processor() {
     while (1) {
-        printf("Clock Cycle: %d\n", cycle); [cite: 693]
-
-        // --- 1. EXECUTE STAGE --- [cite: 268-271]
+        printf("Clock Cycle: %d\n", cycle); 
+        // --- 1. EXECUTE STAGE --- 
         if (stage_EX.valid) {
             // Call ALU functions here based on opcode
             // Example: if (stage_EX.opcode == 0) stage_EX.result = alu_add(...)
@@ -39,13 +38,13 @@ void run_processor() {
             printf("EX: Opcode %d processed\n", stage_EX.opcode);
         }
 
-        // --- 2. DECODE STAGE --- [cite: 267]
+        // --- 2. DECODE STAGE --- 
         if (stage_ID.valid) {
             decode_instruction(&stage_ID);
             printf("ID: Instruction at PC %d decoded\n", stage_ID.pc);
         }
 
-        // --- 3. FETCH STAGE --- [cite: 266]
+        // --- 3. FETCH STAGE ---
         if (PC < total_instructions) {
             stage_IF.raw = read_instruction(PC);
             stage_IF.pc = PC;
@@ -56,7 +55,7 @@ void run_processor() {
             stage_IF.valid = 0;
         }
 
-        // Check if finished [cite: 417]
+        // Check if finished 
         if (!stage_IF.valid && !stage_ID.valid && !stage_EX.valid) break;
 
         // Advance Pipeline (Shift Latches)
