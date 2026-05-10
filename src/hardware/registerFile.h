@@ -15,8 +15,8 @@ extern struct RegisterFile* rf;
 
 void init_register_file(void);
 
-uint8_t read_gprs(int index);
-void write_gprs(int index, uint8_t value);
+int8_t read_gprs(int index);
+void write_gprs(int index, int8_t value);
 
 // Individual flag updates
 void update_c(int value);
@@ -26,8 +26,8 @@ void update_s(int value);
 void update_z(int value);
 
 void increment_pc(void);
-void set_pc(uint16_t new_pc);
+void set_pc(int16_t new_pc);
 
-uint8_t get_sreg(void);  //if we need it in prinfing 
+// uint8_t get_sreg(void);  //if we need it in prinfing 
 
 #endif
