@@ -22,7 +22,7 @@
 #define OP_LDR  10
 #define OP_STR  11
 
-#define OPCODE_SHIFT 10
+#define OPCODE_SHIFT 12  //raghad i chnaged this from 10 to 12 because 4 bits for opcode
 #define R1_SHIFT     6
 
 uint16_t instruction_memory[INSTRUCTION_MEMORY_SIZE];

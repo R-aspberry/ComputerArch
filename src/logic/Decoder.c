@@ -17,3 +17,5 @@ void decode_instruction() {
     R2 = instruction & 0x3F; // Extract the last 6 bits for R2
     immediate = instruction & 0x3F; // Extract the last 6 bits for immediate value
 }
+
+//i think increment_pc() should be in the fetch not here -laila

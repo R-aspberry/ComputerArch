@@ -16,7 +16,7 @@ int and(int op1, int op2){
     return op1 & op2;
 }
 
-int xor(int op1, int op2){
+int xor(int op1, int op2){   //salma this is xnor i think xor is just op1 ^ op2
     return (~op1 & op2) | (op1 & ~op2);
 }
 //the shifts are based on registers being 8 bits. 
