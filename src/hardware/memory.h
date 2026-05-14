@@ -1,9 +1,7 @@
 #ifndef MEMORY_H
 #define MEMORY_H
 
-#include <stdio.h>
 #include <stdint.h>
-#include <stdlib.h>
 
 #define INSTRUCTION_MEMORY_SIZE 1024
 #define DATA_MEMORY_SIZE 2048
@@ -23,5 +21,7 @@ void write_instruction(uint16_t address, uint16_t value);
 
 int8_t read_data(uint16_t address);
 void write_data(uint16_t address, int8_t value);
+
+void print_memory();
 
 #endif

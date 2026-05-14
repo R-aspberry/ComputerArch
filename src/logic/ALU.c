@@ -88,7 +88,7 @@ int8_t shr_circ(int8_t op, int shift){
 }
 
 //only for testing, delete if u want :D
-
+/*
 int main() {
 
     printf("========== ADD TESTS ==========\n");
@@ -141,3 +141,4 @@ int main() {
     return 0;
 }
 
+*/

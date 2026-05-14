@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include "../hardware/memory.h"
 
 #define INSTRUCTION_MEMORY_SIZE 1024
 

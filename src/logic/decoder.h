@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include "../hardware/Memory.c"
-#include "../hardware/RegisterFile.c"
+#include "../hardware/memory.h"
+#include "../hardware/registerFile.h"
 
 
 struct DecodedInstruction {  //why int why not uint8_t to keep it binary... can int do the same??

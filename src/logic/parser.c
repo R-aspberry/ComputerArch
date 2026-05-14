@@ -1,29 +1,29 @@
 // File reader & bit-concatenator
 // ...implementation details...
 #include "parser.h"
-#include "../hardware/memory.h"
+//#include "../hardware/memory.h"
 
-extern struct HardwareMemory* mem;
+//extern struct HardwareMemory* mem;
 
-int get_opcode(const char* mnemonic) {
-    if (strcmp(mnemonic, "ADD") == 0) return OP_ADD;
-    if (strcmp(mnemonic, "SUB") == 0) return OP_SUB;
-    if (strcmp(mnemonic, "MUL") == 0) return OP_MUL;
-    if (strcmp(mnemonic, "MOVI") == 0) return OP_MOVI;
-    if (strcmp(mnemonic, "BEQZ") == 0) return OP_BEQZ;
-    if (strcmp(mnemonic, "ANDI") == 0) return OP_ANDI;
-    if (strcmp(mnemonic, "EOR") == 0) return OP_EOR;
-    if (strcmp(mnemonic, "BR") == 0) return OP_BR;
-    if (strcmp(mnemonic, "SLC") == 0) return OP_SLC;
-    if (strcmp(mnemonic, "SRC") == 0) return OP_SRC;
-    if (strcmp(mnemonic, "LDR") == 0) return OP_LDR;
-    if (strcmp(mnemonic, "STR") == 0) return OP_STR;
+int get_opcode(const char* op) {
+    if (strcmp(op, "ADD") == 0) return OP_ADD;
+    if (strcmp(op, "SUB") == 0) return OP_SUB;
+    if (strcmp(op, "MUL") == 0) return OP_MUL;
+    if (strcmp(op, "MOVI") == 0) return OP_MOVI;
+    if (strcmp(op, "BEQZ") == 0) return OP_BEQZ;
+    if (strcmp(op, "ANDI") == 0) return OP_ANDI;
+    if (strcmp(op, "EOR") == 0) return OP_EOR;
+    if (strcmp(op, "BR") == 0) return OP_BR;
+    if (strcmp(op, "SLC") == 0) return OP_SLC;
+    if (strcmp(op, "SRC") == 0) return OP_SRC;
+    if (strcmp(op, "LDR") == 0) return OP_LDR;
+    if (strcmp(op, "STR") == 0) return OP_STR;
     return -1;
 }
 
-int get_register_number(const char* reg_str) {
+int get_register_number(const char* reg_str) { // register string =r 12
     if (reg_str[0] != 'R' && reg_str[0] != 'r') return -1;
-    const char *reg_num = reg_str + 1;
+    const char *reg_num = reg_str + 1;   // pointer reg num now points to 12
     return atoi(reg_num);
 }
 
@@ -63,7 +63,7 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
     FILE* file;
     char line[256];
     int address = 0;
-    int parsed_count = 0;
+    int instructionCount = 0;
         
     file = fopen(filename, "r");
     if (file == NULL) {
@@ -98,7 +98,7 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
         }
         
         uint16_t binary_instruction = 0;
-        binary_instruction |= (opcode & 0x0F) << OPCODE_SHIFT;
+        binary_instruction |= (opcode & 0x0F) << OPCODE_SHIFT;  //4 bits for opcode and the rest are zeroes
         
         // R-Format: ADD, SUB, MUL, EOR, BR
         if (opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || 
@@ -123,15 +123,15 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
                 printf("WARNING: Invalid R2 register %s (must be R0-R63) at address %d\n", reg2, address);
                 continue;
             }
-            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
-            binary_instruction |= (r2 & 0x3F);
+            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;   //binary instr now contains the opcode and r1
+            binary_instruction |= (r2 & 0x3F);   // now contains everything
         }
         // I-Format: MOVI, BEQZ, ANDI, SLC, SRC
         else if (opcode == OP_MOVI || opcode == OP_BEQZ || opcode == OP_ANDI || 
-                 opcode == OP_SLC || opcode == OP_SRC) {
+                 opcode == OP_SLC || opcode == OP_SRC ||opcode == OP_LDR || opcode == OP_STR) {
             
             char reg1[4];
-            int imm;
+            int imm;   //immediate is always signed except in shifts
             int r1;
             
             if (sscanf(args, "%3s %d", reg1, &imm) != 2) {
@@ -151,37 +151,14 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
             binary_instruction |= (imm6 & 0x3F);
         }
-        // LDR and STR
-        else if (opcode == OP_LDR || opcode == OP_STR) {  //okay but why arent they with the other i formats
-            char reg1[4];
-            int addr;
-            int r1;
-            
-            if (sscanf(args, "%3s %d", reg1, &addr) != 2) {
-                printf("WARNING: Invalid LDR/STR instruction at address %d\n", address);
-                continue;
-            }
-            
-            r1 = get_register_number(reg1);
-            
-            if (r1 < 0 || r1 > 63) {   //why ?? supposed to be 0 to 63
-                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
-                continue;
-            }
-            
-            int addr6 = addr & 0x3F;
-            
-            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
-            binary_instruction |= (addr6 & 0x3F);
-        }
         
         write_instruction(address, binary_instruction);
         address++;
-        parsed_count++;
+        instructionCount++;
     }
     
     fclose(file);
-    return parsed_count;  //instruction count?? why are we returning it? testing?
+    return instructionCount;  //instruction count?? why are we returning it? testing?
 }
 
 int main(int argc, char* argv[]) {
@@ -203,14 +180,30 @@ int main(int argc, char* argv[]) {
     printf("Stored at instruction memory addresses 0 to %d\n", count - 1);
 
     printf("\nInstruction Memory Contents:\n");
-    for (int i = 0; i < count; i++) {
-        printf("Addr %3d: 0x%04X | ", i, read_instruction(i));
-        for (int b = 15; b >= 0; b--) {
-            printf("%d", (mem->instruction_memory[i] >> b) & 1);
-            if (b == 12 || b == 6) printf(" ");
-        }
-        printf("\n");
-    }
+    print_memory();
 
     return 0;
-}
+}   /*
+// LDR and STR
+        else if (opcode == OP_LDR || opcode == OP_STR) {  //okay but why arent they with the other i formats
+            char reg1[4];
+            int addr;
+            int r1;
+            
+            if (sscanf(args, "%3s %d", reg1, &addr) != 2) {
+                printf("WARNING: Invalid LDR/STR instruction at address %d\n", address);
+                continue;
+            }
+            
+            r1 = get_register_number(reg1);
+            
+            if (r1 < 0 || r1 > 63) {   //why ?? supposed to be 0 to 63
+                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
+                continue;
+            }
+            
+            int addr6 = addr & 0x3F;
+            
+            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
+            binary_instruction |= (addr6 & 0x3F);
+        }*/

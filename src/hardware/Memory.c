@@ -1,7 +1,8 @@
 #include "memory.h"
+#include <stdio.h>
+#include <string.h>
 
-
-struct HardwareMemory* mem = NULL;
+//struct HardwareMemory* mem = NULL;
 
 void init_memory(void) {
     mem = (struct HardwareMemory*)malloc(sizeof(struct HardwareMemory));
@@ -47,4 +48,16 @@ void write_data(uint16_t address, int8_t value) {
         return;
     }
     mem->data_memory[address] = value;
+}
+
+void print_memory() {
+    printf("Instruction Memory:\n");
+    for (int i = 0; i < 1024; i++) {
+        printf("Addr %3d: 0x%04X\n", i, mem->instruction_memory[i]);
+    }
+    
+    printf("\nData Memory:\n");
+    for (int i = 0; i < 2048; i++) {
+        printf("Addr %3d: 0x%02X\n", i, mem->data_memory[i]);
+    }
 }
