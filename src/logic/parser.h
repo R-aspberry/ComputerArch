@@ -22,7 +22,7 @@
 #define OP_LDR  10
 #define OP_STR  11
 
-#define OPCODE_SHIFT 12  //raghad i chnaged this from 10 to 12 because 4 bits for opcode
+#define OPCODE_SHIFT 12
 #define R1_SHIFT     6
 
 int get_opcode(const char* mnemonic);

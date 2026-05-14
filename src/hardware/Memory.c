@@ -40,7 +40,7 @@ uint8_t read_data(uint16_t address) {
     }
     return mem->data_memory[address];
 }
-
+ 
 void write_data(uint16_t address, uint8_t value) {
     if (address >= 2048) {
         printf("Error: Data address %d out of bounds (0-2047)\n", address);
