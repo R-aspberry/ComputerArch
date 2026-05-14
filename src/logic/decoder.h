@@ -8,11 +8,12 @@
 #include "../hardware/registerFile.h"
 
 
-struct DecodedInstruction {  //why int why not uint8_t to keep it binary... can int do the same??
+typedef struct DecodedInstruction {  //why int why not uint8_t to keep it binary... can int do the same??
     int opcode; 
     int R1;
     int R2;
     int immediate;
+    int stage = 0;
 };
 
 /*struct DecodedInstruction {

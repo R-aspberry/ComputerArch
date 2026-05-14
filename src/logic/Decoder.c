@@ -1,6 +1,6 @@
 #include "decoder.h"
 
-struct DecodedInstruction* decoded_inst= NULL;
+struct DecodedInstruction decoded_inst = {.stage = 0 };
 
 int16_t fetch_instruction() {
     int16_t instruction = mem->instruction_memory[rf->PC]; // Fetch the instruction from memory using the program counter
@@ -20,4 +20,5 @@ void decode_instruction(int16_t instruction) {
     decoded_inst->R1 = (instruction >> 6) & 0x3F; // Extract the middle 6 bits for R1
     decoded_inst->R2 = instruction & 0x3F; // Extract the last 6 bits for R2
     decoded_inst->immediate = instruction & 0x3F; // Extract the last 6 bits for immediate value
+    decoded_inst->stage = 1; // Initialize the stage to 1 (decode stage)
 }
