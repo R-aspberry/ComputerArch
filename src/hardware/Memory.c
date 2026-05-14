@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-//struct HardwareMemory* mem = NULL;
+struct HardwareMemory* mem = NULL;
 
 void init_memory(void) {
     mem = (struct HardwareMemory*)malloc(sizeof(struct HardwareMemory));
