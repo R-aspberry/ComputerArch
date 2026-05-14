@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 struct RegisterFile {
-    uint8_t GPRS[64];   // 64 x 8-bit general purpose registers
+    int8_t GPRS[64];   // 64 x 8-bit general purpose registers
     uint8_t SREG;       // Status register (5 bits used: C, V, N, S, Z)
     uint16_t PC;        // 16-bit program counter
 };
@@ -18,7 +18,6 @@ void init_register_file(void);
 int8_t read_gprs(int index);
 void write_gprs(int index, int8_t value);
 
-// Individual flag updates
 void update_c(int value);
 void update_v(int value);
 void update_n(int value);
@@ -29,5 +28,6 @@ void increment_pc(void);
 void set_pc(int16_t new_pc);
 
 // uint8_t get_sreg(void);  //if we need it in prinfing 
+//getters for individual flags if we need them in printfing
 
 #endif

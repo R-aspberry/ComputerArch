@@ -19,7 +19,7 @@ void write_gprs(int index, int8_t value) {
         return;
     }
     
-    if (index == 0) {
+    if (index == 0) {  //zero register stays 0
         return; 
     }
     
@@ -34,24 +34,6 @@ int8_t read_gprs(int index) {
     return rf->GPRS[index];
 }
 
-//no need for this function 5ales
-
-/*
-void update_sreg(int c, int v, int n, int s, int z) {   //if i pass c=0 it will not get updated
-    int8_t new_sreg = 0;
-    
-    if (c) new_sreg |= (1 << 4); // Bit 4
-    if (v) new_sreg |= (1 << 3); // Bit 3
-    if (n) new_sreg |= (1 << 2); // Bit 2
-    if (s) new_sreg |= (1 << 1); // Bit 1
-    if (z) new_sreg |= (1 << 0); // Bit 0
-    
-    // Enforce that bits 7:5 are always cleared (0) by applying a bitmask (00011111)
-    new_sreg &= 0x1F; 
-    
-    rf->SREG = new_sreg;
-}
-*/
 void update_c(int c) {
     if (c) {
         rf->SREG |= (1 << 4); // Set bit 4

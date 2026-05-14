@@ -18,7 +18,7 @@ void init_memory(void) {
 }
 
 uint16_t read_instruction(uint16_t address) {
-    if (address >= 1024) {
+    if (address >= 1024 || address < 0) {
         printf("Error: Instruction address %d out of bounds (0-1023)\n", address);
         return 0;
     }
@@ -26,23 +26,23 @@ uint16_t read_instruction(uint16_t address) {
 }
 
 void write_instruction(uint16_t address, uint16_t value) {
-    if (address >= 1024) {
+    if (address >= 1024 || address < 0) {
         printf("Error: Instruction address %d out of bounds (0-1023)\n", address);
         return;
     }
     mem->instruction_memory[address] = value;
 }
 
-uint8_t read_data(uint16_t address) {
-    if (address >= 2048) {
+int8_t read_data(uint16_t address) {
+    if (address >= 2048 || address < 0) {
         printf("Error: Data address %d out of bounds (0-2047)\n", address);
         return 0;
     }
     return mem->data_memory[address];
 }
  
-void write_data(uint16_t address, uint8_t value) {
-    if (address >= 2048) {
+void write_data(uint16_t address, int8_t value) {
+    if (address >= 2048 || address < 0) {
         printf("Error: Data address %d out of bounds (0-2047)\n", address);
         return;
     }

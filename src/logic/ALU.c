@@ -30,50 +30,61 @@ void printFlags() {
            zeroFlag, negativeFlag, overflow, carry, sign);
 }
 
-int16_t add(int8_t op1, int8_t op2){
-    int8_t result = op1 + op2;
+int8_t add(int8_t op1, int8_t op2){  //changed from 16 to 8 bits to store in register 
+    int8_t result = op1 + op2;   
 
     zeroFlag = (result == 0);
     negativeFlag = (result < 0);
     overflow = calc_overflowAdd(op1, op2);
-    carry = ((uint8_t)op1 + (uint8_t)op2) > 255;
+    carry = ((uint8_t)op1 + (uint8_t)op2) > 255;  // i dont undersatnd why not make it like the description??? 
+    //uint16_t temp = (uint8_t)op1 + (uint8_t)op2;
+    //carry = (temp & (1 << 8)) != 0;
     sign = negativeFlag ^ overflow;
 
-    return (int16_t)result;
+    return (int8_t)result;
 }
 
-int16_t subtract(int8_t op1, int8_t op2){
+int8_t subtract(int8_t op1, int8_t op2){
     int8_t result = op1 - op2;
 
     zeroFlag = (result == 0);
     negativeFlag = (result < 0);
     overflow = calc_overflowSub(op1, op2);
-    carry = ((uint8_t)op1 < (uint8_t)op2);
+    carry = ((uint8_t)op1 < (uint8_t)op2); //NO CARRY IN SUBTRACTION, CARRY FLAG IS BORROW FLAG
     sign = negativeFlag ^ overflow;
 
-    return (int16_t)result;
+    return (int8_t)result;
 }
 
-int16_t multiply(int8_t op1, int8_t op2){
-    return (int16_t)(op1 * op2);
+int8_t multiply(int8_t op1, int8_t op2){
+    int8_t result = op1 * op2;   
+    negativeFlag = (result < 0);
+    zeroFlag = (result == 0);
+    return (int8_t)result;
 }
 
-int16_t and(int8_t op1, int8_t op2){
-    return (int16_t)(op1 & op2);
+int8_t and(int8_t op1, int8_t op2){    //and immediatie???
+    int8_t result = op1 & op2;   
+    negativeFlag = (result < 0);
+    zeroFlag = (result == 0);
+    return (int8_t)result;
 }
 
-int16_t xor(int8_t op1, int8_t op2){
-    return (int16_t)((~op1 & op2) | (op1 & ~op2));
+int8_t eor(int8_t op1, int8_t op2){
+    int8_t result = op1 ^ op2;   
+    negativeFlag = (result < 0);
+    zeroFlag = (result == 0);
+    return (int8_t)result;
 }
 
-int16_t shl_circ(int8_t op, int shift){
+int8_t shl_circ(int8_t op, int shift){
     uint8_t u = (uint8_t)op;
-    return (int16_t)(((u << shift) | (u >> (8 - shift))) & 0xFF);
+    return (int8_t)(((u << shift) | (u >> (8 - shift))) & 0xFF);
 }
 
-int16_t shr_circ(int8_t op, int shift){
+int8_t shr_circ(int8_t op, int shift){
     uint8_t u = (uint8_t)op;
-    return (int16_t)(((u >> shift) | (u << (8 - shift))) & 0xFF);
+    return (int8_t)(((u >> shift) | (u << (8 - shift))) & 0xFF);
 }
 
 //only for testing, delete if u want :D
@@ -116,8 +127,8 @@ int main() {
     printf("15 & 7 = %d\n", and(15, 7));
 
     printf("\n========== XOR TESTS ==========\n");
-    printf("12 XOR 10 = %d\n", xor(12, 10));
-    printf("15 XOR 7 = %d\n", xor(15, 7));
+    printf("12 XOR 10 = %d\n", eor(12, 10));
+    printf("15 XOR 7 = %d\n", eor(15, 7));
 
     printf("\n========== SHIFT LEFT CIRCULAR TESTS ==========\n");
     printf("100 circular left shift by 2 = %d\n", shl_circ(100, 2));
@@ -129,3 +140,4 @@ int main() {
 
     return 0;
 }
+

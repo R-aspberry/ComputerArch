@@ -5,7 +5,7 @@
 
 #include "../hardware/memory.h"
 #include "../hardware/registerFile.h"
-#include "../utils/parser.h"
+#include "parser.h"
 #include "alu.h"
 
 // TODO: Replace with real function when teammate finishes

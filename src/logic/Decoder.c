@@ -9,9 +9,10 @@ int16_t fetch_instruction() {
     return instruction;
 }
 
-void decode_instruction() {
+void decode_instruction(int16_t instruction) {
+        // make decode take an instruction that resukts from fetch... kda we will call decode w heya ta3mel kol 7aga which doesnt make sense
 
-    int16_t instruction = fetch_instruction(); // Fetch the instruction from memory using the program counter
+    //int16_t instruction = fetch_instruction(); // Fetch the instruction from memory using the program counter
 
     decoded_inst = (struct DecodedInstruction*)malloc(sizeof(struct DecodedInstruction)); // Global struct to hold the decoded instruction
 

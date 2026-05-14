@@ -3,16 +3,26 @@
 
 #include <stdint.h>
 
-int add(int op1, int op2);
-int subtract(int op1, int op2);
-int multiply(int op1, int op2);
-int and(int op1, int op2);
-int eor(int op1, int op2);
-int shl_circ(int op, int shift);
-int shr_circ(int op, int shift);
+// WHYYYY not just set the flags 3ala tool???
+extern int zeroFlag;
+extern int negativeFlag;
+extern int overflow;
+extern int carry;
+extern int sign;
 
-int zeroFlag(int op);
-int negativeFlag(int op);
 
+int calc_overflowAdd(int8_t op1, int8_t op2);
+int calc_overflowSub(int8_t op1, int8_t op2);
+
+void printFlags(void);
+
+
+int8_t add(int8_t op1, int8_t op2);
+int8_t subtract(int8_t op1, int8_t op2);
+int8_t multiply(int8_t op1, int8_t op2);
+int8_t and(int8_t op1, int8_t op2);
+int8_t eor(int8_t op1, int8_t op2);
+int8_t shl_circ(int8_t op, int shift);
+int8_t shr_circ(int8_t op, int shift);
 
 #endif
