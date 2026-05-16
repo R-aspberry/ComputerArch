@@ -1,6 +1,7 @@
 #include "memory.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 struct HardwareMemory* mem = NULL;
 

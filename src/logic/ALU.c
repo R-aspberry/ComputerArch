@@ -1,11 +1,20 @@
 #include <stdint.h>
 #include <stdio.h>
+#include "../hardware/registerFile.h"
 
 int zeroFlag = 0;
 int negativeFlag = 0;
 int overflow = 0;
 int carry = 0;
 int sign = 0;
+
+void callUpdates(){
+    update_z(zeroFlag);
+    update_n(negativeFlag);
+    update_v(overflow);
+    update_c(carry);
+    update_s(sign);
+}
 
 int calc_overflowAdd(int8_t op1, int8_t op2){
     //overflow occurs if two positive numbers yield a negative result or two negative numbers yield a positive result
@@ -40,8 +49,10 @@ int8_t add(int8_t op1, int8_t op2){  //changed from 16 to 8 bits to store in reg
     //uint16_t temp = (uint8_t)op1 + (uint8_t)op2;
     //carry = (temp & (1 << 8)) != 0;
     sign = negativeFlag ^ overflow;
+    callUpdates();
 
     return (int8_t)result;
+    
 }
 
 int8_t subtract(int8_t op1, int8_t op2){
@@ -52,6 +63,7 @@ int8_t subtract(int8_t op1, int8_t op2){
     overflow = calc_overflowSub(op1, op2);
     carry = ((uint8_t)op1 < (uint8_t)op2); //NO CARRY IN SUBTRACTION, CARRY FLAG IS BORROW FLAG
     sign = negativeFlag ^ overflow;
+    callUpdates();
 
     return (int8_t)result;
 }
@@ -60,6 +72,8 @@ int8_t multiply(int8_t op1, int8_t op2){
     int8_t result = op1 * op2;   
     negativeFlag = (result < 0);
     zeroFlag = (result == 0);
+        callUpdates();
+
     return (int8_t)result;
 }
 
@@ -67,6 +81,8 @@ int8_t and(int8_t op1, int8_t op2){    //and immediatie???
     int8_t result = op1 & op2;   
     negativeFlag = (result < 0);
     zeroFlag = (result == 0);
+        callUpdates();
+
     return (int8_t)result;
 }
 
@@ -74,16 +90,22 @@ int8_t eor(int8_t op1, int8_t op2){
     int8_t result = op1 ^ op2;   
     negativeFlag = (result < 0);
     zeroFlag = (result == 0);
+        callUpdates();
+
     return (int8_t)result;
 }
 
 int8_t shl_circ(int8_t op, int shift){
     uint8_t u = (uint8_t)op;
+        callUpdates();
+
     return (int8_t)(((u << shift) | (u >> (8 - shift))) & 0xFF);
 }
 
 int8_t shr_circ(int8_t op, int shift){
     uint8_t u = (uint8_t)op;
+        callUpdates();
+
     return (int8_t)(((u >> shift) | (u << (8 - shift))) & 0xFF);
 }
 

@@ -161,49 +161,49 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
     return instructionCount;  //instruction count?? why are we returning it? testing?
 }
 
-int main(int argc, char* argv[]) {
-    if (argc < 2) {
-        printf("Usage: %s <assembly_file.txt>\n", argv[0]);
-        return 1;
-    }
+// int main(int argc, char* argv[]) {
+//     if (argc < 2) {
+//         printf("Usage: %s <assembly_file.txt>\n", argv[0]);
+//         return 1;
+//     }
 
-    init_memory();
+//     init_memory();
 
-    int count = parse_assembly_file(argv[1]);
+//     int count = parse_assembly_file(argv[1]);
 
-    if (count < 0) {
-        printf("Parse failed.\n");
-        return 1;
-    }
+//     if (count < 0) {
+//         printf("Parse failed.\n");
+//         return 1;
+//     }
 
-    printf("\nParsed %d instructions successfully.\n", count);
-    printf("Stored at instruction memory addresses 0 to %d\n", count - 1);
+//     printf("\nParsed %d instructions successfully.\n", count);
+//     printf("Stored at instruction memory addresses 0 to %d\n", count - 1);
 
-    printf("\nInstruction Memory Contents:\n");
-    print_memory();
+//     printf("\nInstruction Memory Contents:\n");
+//     print_memory();
 
-    return 0;
-}   /*
-// LDR and STR
-        else if (opcode == OP_LDR || opcode == OP_STR) {  //okay but why arent they with the other i formats
-            char reg1[4];
-            int addr;
-            int r1;
+//     return 0;
+// }   /*
+// // LDR and STR
+//         else if (opcode == OP_LDR || opcode == OP_STR) {  //okay but why arent they with the other i formats
+//             char reg1[4];
+//             int addr;
+//             int r1;
             
-            if (sscanf(args, "%3s %d", reg1, &addr) != 2) {
-                printf("WARNING: Invalid LDR/STR instruction at address %d\n", address);
-                continue;
-            }
+//             if (sscanf(args, "%3s %d", reg1, &addr) != 2) {
+//                 printf("WARNING: Invalid LDR/STR instruction at address %d\n", address);
+//                 continue;
+//             }
             
-            r1 = get_register_number(reg1);
+//             r1 = get_register_number(reg1);
             
-            if (r1 < 0 || r1 > 63) {   //why ?? supposed to be 0 to 63
-                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
-                continue;
-            }
+//             if (r1 < 0 || r1 > 63) {   //why ?? supposed to be 0 to 63
+//                 printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
+//                 continue;
+//             }
             
-            int addr6 = addr & 0x3F;
+//             int addr6 = addr & 0x3F;
             
-            binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
-            binary_instruction |= (addr6 & 0x3F);
-        }*/
+//             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
+//             binary_instruction |= (addr6 & 0x3F);
+//         }*/

@@ -1,4 +1,4 @@
-#include "registerfile.h"
+#include "registerFile.h"
 
 
 struct RegisterFile* rf; // Global pointer to the register file
@@ -76,6 +76,11 @@ void update_z(int z) {
 
 void increment_pc() {
     rf->PC += 1;
+}
+
+void increment_pc_spec(int8_t offset) {
+    increment_pc(); // Move to the next instruction first
+    rf->PC += offset;
 }
 
 void set_pc(int16_t new_pc) {
