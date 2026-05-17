@@ -72,7 +72,7 @@ int8_t multiply(int8_t op1, int8_t op2){
     int8_t result = op1 * op2;   
     negativeFlag = (result < 0);
     zeroFlag = (result == 0);
-        callUpdates();
+    callUpdates();
 
     return (int8_t)result;
 }
@@ -109,58 +109,6 @@ int8_t shr_circ(int8_t op, int shift){
     return (int8_t)(((u >> shift) | (u << (8 - shift))) & 0xFF);
 }
 
-//only for testing, delete if u want :D
-/*
-int main() {
 
-    printf("========== ADD TESTS ==========\n");
-    printf("100 + 50 = %d\n", add(100, 50));
-    printFlags();
 
-    printf("\n50 + (-50) = %d\n", add(50, -50));
-    printFlags();
 
-    printf("\n120 + 120 = %d\n", add(1, 120));
-    printFlags();
-
-    printf("\n-100 + (-40) = %d\n", add(-100, -40));
-    printFlags();
-
-    printf("\n========== SUB TESTS ==========\n");
-    printf("100 - 50 = %d\n", subtract(100, 50));
-    printFlags();
-
-    printf("\n50 - 50 = %d\n", subtract(50, 50));
-    printFlags();
-
-    printf("\n50 - 100 = %d\n", subtract(50, 100));
-    printFlags();
-
-    printf("\n-120 - 20 = %d\n", subtract(-120, 20));
-    printFlags();
-
-    printf("\n========== MULTIPLY TESTS ==========\n");
-    printf("10 * 5 = %d\n", multiply(10, 5));
-    printf("-10 * 5 = %d\n", multiply(-10, 5));
-    printf("-10 * -10 = %d\n", multiply(-10, -10));
-
-    printf("\n========== AND TESTS ==========\n");
-    printf("12 & 10 = %d\n", and(12, 10));
-    printf("15 & 7 = %d\n", and(15, 7));
-
-    printf("\n========== XOR TESTS ==========\n");
-    printf("12 XOR 10 = %d\n", eor(12, 10));
-    printf("15 XOR 7 = %d\n", eor(15, 7));
-
-    printf("\n========== SHIFT LEFT CIRCULAR TESTS ==========\n");
-    printf("100 circular left shift by 2 = %d\n", shl_circ(100, 2));
-    printf("15 circular left shift by 3 = %d\n", shl_circ(15, 3));
-
-    printf("\n========== SHIFT RIGHT CIRCULAR TESTS ==========\n");
-    printf("100 circular right shift by 2 = %d\n", shr_circ(100, 2));
-    printf("15 circular right shift by 3 = %d\n", shr_circ(15, 3));
-
-    return 0;
-}
-
-*/

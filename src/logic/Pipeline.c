@@ -79,6 +79,9 @@ void excuteMemory(){
         DE = FE;
         FE = NULL;
     }
+    free(FE);
+    free(DE);
+    free(EX);
 
     printf("[Pipeline] Exiting excuteMemory(). Execution complete.\n");
 }
