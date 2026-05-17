@@ -3,12 +3,7 @@
 #include "hardware/memory.h"
 #include "hardware/registerFile.h"
 #include "logic/pipeline.h"
-
-int main() {
-
-    runAll("test_program.asm"); 
-    return 0;
-}
+#include "logic/parser.h"
 
 void runAll(char* fileName){
 
@@ -17,5 +12,12 @@ void runAll(char* fileName){
 
     parse_assembly_file(fileName);
 
-    excuteFile(fileName); 
+    excuteFile(); 
 }
+
+int main() {
+
+    runAll("test_program.asm"); 
+    return 0;
+}
+

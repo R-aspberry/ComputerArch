@@ -24,4 +24,18 @@ void decode_instruction(Instruction* instruction) {
     instruction->R2_val = read_gprs(instruction->R2); // Read the value of R2 from the register file
     //instruction->stage = 2; // Set the stage to 2 (Decode stage)
     instruction->instruction = instruction->instruction; // Store the original instruction for later use in execution stage
+    uint8_t opcode = instruction->opcode;
+    if(opcode == OP_MOVI || opcode == OP_BEQZ || opcode == OP_ANDI || opcode == OP_SLC || opcode == OP_SRC ) {
+        printf("Decoded instruction -> Opcode: %d, R%d (Value read from GPR: %d), Immediate: %d\n", 
+        instruction->opcode, instruction->R1, instruction->R1_val, instruction->immediate);    
+    }
+    else if(opcode == OP_LDR || opcode == OP_STR) {
+        printf("Decoded instruction -> Opcode: %d, R%d (Value read from GPR: %d), Memory Address: %d\n", 
+        instruction->opcode, instruction->R1, instruction->R1_val, instruction->immediate);    
+    } 
+    else{
+        printf("Decoded instruction -> Opcode: %d, R%d (Value read from GPR: %d), R%d (Value read from GPR: %d)\n", 
+        instruction->opcode, instruction->R1, instruction->R1_val, instruction->R2, instruction->R2_val);
+    }
+    
 }

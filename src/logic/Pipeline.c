@@ -10,7 +10,9 @@ Instruction* FE = NULL;
 Instruction* DE = NULL;
 Instruction* EX = NULL; 
 
-int register_last_written_to = -1; 
+int register_last_written_to = -1;
+// int memory_last_written_to = -1;
+int8_t value_last_written = 0; 
 
 
 //must take care of data hazards using forwarding or stall (in ldr we wb).. example if ldr r1 6 ,, add r1 r2 ,, r1 src in 1st but dest in 2nd
@@ -25,37 +27,62 @@ int register_last_written_to = -1;
 void flush(){
     printf("[Pipeline] Flushing pipeline stages...\n");
     if(FE != NULL){
-        printf("[Pipeline] Freeing FE stage instruction memory...\n");
+        printf("[Flushing] Freeing FE stage instruction memory...\n");
         free(FE);
         FE = NULL;
     }
     if(DE != NULL){
-        printf("[Pipeline] Freeing DE stage instruction memory...\n");
+        printf("[Flushing] Freeing DE stage instruction memory...\n");
         free(DE);
         DE = NULL;
     }
     if(EX != NULL){
-        printf("[Pipeline] Freeing EX stage instruction memory...\n");
+        printf("[Flushing] Freeing EX stage instruction memory...\n");
         free(EX);
         EX = NULL;
     }
 }
 
-void excuteFile(char* fileName) {
+void excuteFile() {
     
     printf("Starting memory execution...\n");
   
     int cycle = 0;
     while(1){
         printf("\n --- New Clock Cycle %d---\n", cycle++);
-        printf("[Pipeline] Current stage states -> FE: %p, DE: %p, EX: %p\n", (void*)FE, (void*)DE, (void*)EX);
         
-        printf("Attempting to fetch instruction...\n");
+        printf("Fetching instruction...\n");
         Instruction* fetched_instruction = fetch_instruction();
-        printf("Fetch returned: %p\n", (void*)fetched_instruction);
         
         FE = fetched_instruction;
-        
+        if(FE != NULL){
+            if(FE->instruction == 0) {
+                printf("Fetched instruction is 0, no instruction found.\n");
+            }
+            else{
+                printf("FE stage instruction: ");
+                print_binary(FE->instruction, 16);
+                printf("\n");
+            }
+        }
+        else {
+            printf("FE stage is empty, will be skipped :).\n");
+        }
+        if(DE != NULL){
+            printf("DE stage instruction: ");
+            print_binary(DE->instruction, 16);
+            printf("\n");
+        } else {
+            printf("DE stage is empty, will be skipped :).\n");
+        }
+        if(EX != NULL){
+            printf("EX stage instruction: ");
+            print_binary(EX->instruction, 16);
+            printf("\n");
+        } else {
+            printf("EX stage is empty, will be skipped :).\n");
+        }
+
         if(fetched_instruction == NULL && FE == NULL && DE == NULL && EX == NULL){
             printf("All pipeline stages empty and no new instructions. End of program\n");
             print_memory();
@@ -66,20 +93,14 @@ void excuteFile(char* fileName) {
         if(DE != NULL){
             printf("Decoding instruction...\n");
             decode_instruction(DE);
-            printf("[Pipeline] Freeing DE instruction memory...\n");   //no need???
             
-        } else {
-            printf("DE stage is empty, skipping decode.\n");
-        }
+        } 
 
         if(EX != NULL){
-            printf("Executing instruction...\n");
+            //printf("Executing instruction...\n");
             execute_instruction(EX);
-            printf("Freeing EX instruction memory...\n");
            
-        } else {
-            printf("EX stage is empty, skipping execute.\n");
-        }
+        } 
 
         printf("Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...\n");
         EX = DE;
@@ -94,7 +115,7 @@ void excuteFile(char* fileName) {
 }
 
 void execute_instruction(Instruction* instruction) {
-    printf("Entering execute_instruction()...\n");
+    //printf("Entering execute_instruction()...\n");
     
     if (instruction == NULL) {
         printf("[Execute] ERROR: Passed instruction is NULL!\n");
@@ -102,127 +123,182 @@ void execute_instruction(Instruction* instruction) {
     }
 
     uint8_t opcode = instruction->opcode;
-    printf("[Execute] Instruction Details -> Opcode: %d, R1: %d, R2: %d, Immediate: %d\n", 
-           opcode, instruction->R1, instruction->R2, instruction->immediate);
-
-     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_MOVI || opcode == OP_ANDI ||opcode == OP_EOR || 
-        opcode == OP_SLC || opcode == OP_SRC || opcode == OP_LDR || opcode == OP_STR) {
-         register_last_written_to = instruction->R1;
-     } 
 
     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_EOR) {
-        printf("---ALU operation---\n");
-        int8_t val1 = read_gprs(instruction->R1);
-        int8_t val2 = read_gprs(instruction->R2);
-        printf("Read GPRs -> R1(%d): %d, R2(%d): %d\n", instruction->R1, val1, instruction->R2, val2);
+
+        int8_t val1 = instruction->R1_val;
+        int8_t val2 = instruction->R2_val;
+
+        if(instruction->R1 == register_last_written_to){
+             val1 = value_last_written;
+             printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+        }
+        if(instruction->R2 == register_last_written_to){
+             val2 = value_last_written;
+             printf("Forwarding value %d to R%d from previous instruction.\n", val2, register_last_written_to);
+        }
         
+        printf("Performing ALU operation for opcode %d with R%d: %d and R%d: %d\n", opcode, instruction->R1, val1, instruction->R2, val2);
         int result = perform_alu_operation(opcode, val1, val2);
-        printf("Returned ALU result: %d\n", result);
         
         write_gprs(instruction->R1, result);
         printf("Wrote result %d back to R%d\n", result, instruction->R1);
     }
     else if(opcode == OP_MOVI) {
-        printf("Identified MOVI operation.\n");
+        printf("Executing MOVI instruction...\n");
         printf("Moving immediate %d into R%d...\n", instruction->immediate, instruction->R1);
         write_gprs(instruction->R1, instruction->immediate);
         printf("MOVI complete. R%d now has value %d\n", instruction->R1, instruction->immediate);
     }
     else if(opcode == OP_BEQZ) {
-        printf("Identified BEQZ operation.\n");
-        int8_t r1_val = read_gprs(instruction->R1);
-        printf("Read R1(%d) == %d\n", instruction->R1, r1_val);
+        printf("Executing BEQZ instruction...\n");
+        int8_t val1 = instruction->R1_val;
+
+        if(instruction->R1 == register_last_written_to){
+             val1 = value_last_written;
+             printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+        }
+
+        printf("Read R%d == %d\n", instruction->R1, val1);
         
-        if(r1_val == 0) {
-            printf("Branch condition MET (R1 == 0). Branching by immediate: %d\n", instruction->immediate);
+        if(val1 == 0) {
+            printf("Branch condition MET (R%d == 0). Branching by immediate: %d\n", instruction->R1, instruction->immediate);
             increment_pc_spec(instruction->immediate);
             flush();
         } else {
-            printf("Branch condition FAILED (R1 != 0). No branch taken.\n");
+            printf("Branch condition FAILED (R%d != 0). No branch taken.\n", instruction->R1);
         }
     }
     else if(opcode == OP_ANDI) {
-        printf("Identified ANDI operation.\n");
-        int8_t r1_val = read_gprs(instruction->R1);
-        printf("Applying AND to R1(%d): %d with immediate: %d\n", instruction->R1, r1_val, instruction->immediate);
+        printf("Executing ANDI instruction...\n");
+        int8_t val1 = instruction->R1_val;
+
+        if(instruction->R1 == register_last_written_to){
+            val1 = value_last_written;
+            printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+        }
+        printf("Applying AND to R%d: %d with immediate: %d\n", instruction->R1, val1, instruction->immediate);
         
-        int result = and(r1_val, instruction->immediate);
-        printf("ANDI result: %d. Writing to R1(%d)...\n", result, instruction->R1);
+        int result = and(val1, instruction->immediate);
+        printf("ANDI result: %d. Writing to R%d...\n", result, instruction->R1);
         write_gprs(instruction->R1, result);
     }
     else if(opcode == OP_SLC) {
-        printf("Identified SLC operation.\n");
-        int8_t r1_val = read_gprs(instruction->R1);
-        printf("Shifting Left Circular R1(%d): %d by immediate: %d\n", instruction->R1, r1_val, instruction->immediate);
+        printf("Executing SLC instruction...\n");
+        int8_t val1 = instruction->R1_val;
+
+        if(instruction->R1 == register_last_written_to){
+            val1 = value_last_written;
+            printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+        }
+        printf("Shifting Left Circular R%d: %d by immediate: %d\n", instruction->R1, val1, instruction->immediate);
         
-        int result = shl_circ(r1_val, instruction->immediate);
-        printf("SLC result: %d. Writing to R1(%d)...\n", result, instruction->R1);
+        int result = shl_circ(val1, instruction->immediate);
+        printf("SLC result: %d. Writing to R%d...\n", result, instruction->R1);
         write_gprs(instruction->R1, result);
     }
     else if(opcode == OP_SRC) {
-        printf("Identified SRC operation.\n");
-        int8_t r1_val = read_gprs(instruction->R1);
-        printf("Shifting Right Circular R1%d: %d by immediate: %d\n", instruction->R1, r1_val, instruction->immediate);
+        printf("Executing SRC instruction...\n");
+        int8_t val1 = instruction->R1_val;
+
+        if(instruction->R1 == register_last_written_to){
+            val1 = value_last_written;
+            printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+        }
+        printf("Shifting Right Circular R%d: %d by immediate: %d\n", instruction->R1, val1, instruction->immediate);
         
-        int result = shr_circ(r1_val, instruction->immediate);
-        printf("SRC result: %d. Writing to R1%d...\n", result, instruction->R1);
+        int result = shr_circ(val1, instruction->immediate);
+        printf("SRC result: %d. Writing to R%d...\n", result, instruction->R1);
         write_gprs(instruction->R1, result);
     }
     else if(opcode == OP_LDR) {
-        printf("Identified LDR operation.\n");
+        printf("Executing LDR instruction...\n");
         int address = instruction->immediate;
+
         printf("Target Memory Address: %d\n", address);
         
         int value = read_data(address);
-        printf("Value read from memory: %d. Writing to R1(%d)...\n", value, instruction->R1);
+        printf("Value read from memory: %d. Writing to R%d...\n", value, instruction->R1);
         write_gprs(instruction->R1, value);
     }
     else if(opcode == OP_STR) {
-        printf("Identified STR operation.\n");
+        printf("Executing STR instruction...\n");
         int address = instruction->immediate;
-        int value = read_gprs(instruction->R1);
-        printf("Target Memory Address: %d, Value from R1(%d): %d\n", address, instruction->R1, value);
+        int8_t val1 = instruction->R1_val;
+
+        if(instruction->R1 == register_last_written_to){
+            val1 = value_last_written;
+            printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+        }
+        printf("Target Memory Address: %d, Value from R%d: %d\n", address, instruction->R1, val1);
         
-        write_data(address, value);
+        write_data(address, val1);
         printf("STR write complete.\n");
     }
     else if(opcode == OP_BR) {
-        printf("Identified BR (Unconditional Branch) operation.\n");
-        int8_t val1 = read_gprs(instruction->R1);
-        int8_t val2 = read_gprs(instruction->R2);
-        printf("Branching to address formed by R1(%d): %d and R2(%d): %d\n", instruction->R1, val1, instruction->R2, val2);
-        set_pc(((uint16_t)val1 << 8) | val2);
-        flush();
-    }
+         printf("Executing BR (Unconditional Branch) instruction...\n");
+         uint8_t val1 = (uint8_t)instruction->R1_val;
+         uint8_t val2 = (uint8_t)instruction->R2_val;
+
+         printf("register last written to: R%d, R1: %d, R2: %d\n", register_last_written_to, instruction->R1, instruction->R2);
+
+         if(instruction->R1 == register_last_written_to){
+             val1 = value_last_written;
+             printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
+         }
+         if(instruction->R2 == register_last_written_to){
+             val2 = value_last_written;
+             printf("Forwarding value %d to R%d from previous instruction.\n", val2, register_last_written_to);
+         }
+         printf("Branching to address formed by R%d: %d and R%d: %d\n", instruction->R1, val1, instruction->R2, val2);
+         printf("Current PC: %d\n", rf->PC);
+         printf("PC updated to new branch target address: %d\n", rf->PC);
+         //set_pc(((uint16_t)val1 << 8) | val2);
+         //set_pc(((uint16_t)val1 << 8) | (uint8_t)val2);
+         flush();
+     }
     else {
         printf("ERROR: Unknown opcode encountered: %d\n", opcode);
     }
     
-    printf("Exiting execute_instruction().\n");
+    if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_MOVI || opcode == OP_ANDI ||opcode == OP_EOR || 
+        opcode == OP_SLC || opcode == OP_SRC || opcode == OP_LDR ) {
+        printf("laila");
+        register_last_written_to = instruction->R1;
+        value_last_written = read_gprs(instruction->R1);
+     } else {
+         register_last_written_to = -1; // No register written
+     }
+    //  if(opcode == OP_STR) {
+    //     memory_last_written_to = instruction->immediate;
+    //     value_last_written = read_gprs(instruction->R1);
+    //  } else {
+    //      memory_last_written_to = -1; // No memory address written
+    //  }
+    printf("Finished Execution\n");
 }
 
 int8_t perform_alu_operation(uint8_t opcode, int8_t R1, int8_t R2) {
-    printf("Entering perform_alu_operation() -> Opcode: %d, Input1: %d, Input2: %d\n", opcode, R1, R2);
     int8_t result = 0;
     
     switch(opcode) {
         case OP_ADD:
-            printf("[ALU] Routing to add()...\n");
+            printf("Executing ADD instruction... [ALU]\n");
             result = add(R1, R2);
             printf("add() result: %d\n", result);
             return result;
         case OP_SUB:
-            printf("[ALU] Routing to subtract()...\n");
+            printf("Executing SUB instruction... [ALU]\n");
             result = subtract(R1, R2);
             printf("subtract() result: %d\n", result);
             return result;
         case OP_MUL:
-            printf("[ALU] Routing to multiply()...\n");
+            printf("Executing MUL instruction... [ALU]\n");
             result = multiply(R1, R2);
             printf("multiply() result: %d\n", result);
             return result;
         case OP_EOR:
-            printf("[ALU] Routing to eor()...\n");
+            printf("Executing EOR instruction... [ALU]\n");
             result = eor(R1, R2);
             printf("eor() result: %d\n", result);
             return result;

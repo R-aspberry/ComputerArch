@@ -23,7 +23,7 @@
            
 
 
-void excuteFile(char* fileName);
+void excuteFile();
 void execute_instruction(Instruction * instruction);
 int8_t perform_alu_operation(uint8_t opcode, int8_t R1, int8_t R2);
 void flush();
