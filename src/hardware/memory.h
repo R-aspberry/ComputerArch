@@ -22,6 +22,7 @@ void write_instruction(uint16_t address, uint16_t value);
 int8_t read_data(uint16_t address);
 void write_data(uint16_t address, int8_t value);
 
+void print_binary(uint16_t value, int bits);
 void print_memory();
 
 #endif

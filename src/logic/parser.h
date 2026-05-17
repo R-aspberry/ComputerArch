@@ -8,8 +8,6 @@
 #include <ctype.h>
 #include "../hardware/memory.h"
 
-#define INSTRUCTION_MEMORY_SIZE 1024
-
 #define OP_ADD  0
 #define OP_SUB  1
 #define OP_MUL  2

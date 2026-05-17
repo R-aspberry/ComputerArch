@@ -8,13 +8,13 @@ int overflow = 0;
 int carry = 0;
 int sign = 0;
 
-void callUpdates(){
+void callUpdates(){   // only updates when changes
     update_z(zeroFlag);
     update_n(negativeFlag);
     update_v(overflow);
     update_c(carry);
     update_s(sign);
-}
+}   
 
 int calc_overflowAdd(int8_t op1, int8_t op2){
     //overflow occurs if two positive numbers yield a negative result or two negative numbers yield a positive result
@@ -27,8 +27,8 @@ int calc_overflowAdd(int8_t op1, int8_t op2){
 
 int calc_overflowSub(int8_t op1, int8_t op2){
     //overflow occurs if a positive number minus a negative number yields a negative result or a negative number minus a positive number yields a positive result
-    if ((op1 > 0 && op2 < 0 && (int8_t)(op1 - op2) < 0) ||
-        (op1 < 0 && op2 > 0 && (int8_t)(op1 - op2) > 0)) {
+    if ((op1 > 0 && op2 < 0 && (int8_t)(op1 - op2) > 0) ||   //op1-op2, v is 1 if res is opposite of op2
+        (op1 < 0 && op2 > 0 && (int8_t)(op1 - op2) < 0)) {   
         return 1;
     }
     return 0;
@@ -95,18 +95,30 @@ int8_t eor(int8_t op1, int8_t op2){
     return (int8_t)result;
 }
 
-int8_t shl_circ(int8_t op, int shift){
-    uint8_t u = (uint8_t)op;
-        callUpdates();
+int8_t shl_circ(int8_t op, int shift) {
+    shift = shift % 8;
+    if (shift < 0) {
+        shift += 8; 
+    }
 
-    return (int8_t)(((u << shift) | (u >> (8 - shift))) & 0xFF);
+    uint8_t u = (uint8_t)op;
+    
+    callUpdates();
+    uint8_t result = (u << shift) | (u >> (8 - shift));
+    
+    return (int8_t)result;
 }
 
-int8_t shr_circ(int8_t op, int shift){
+int8_t shr_circ(int8_t op, int shift) {
+    shift = shift % 8;
+    if (shift < 0) {
+        shift += 8; 
+    }
     uint8_t u = (uint8_t)op;
-        callUpdates();
-
-    return (int8_t)(((u >> shift) | (u << (8 - shift))) & 0xFF);
+    callUpdates();
+    uint8_t result = (u >> shift) | (u << (8 - shift));
+    
+    return (int8_t)result;
 }
 
 

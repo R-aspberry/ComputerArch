@@ -14,7 +14,9 @@ extern int sign;
 int calc_overflowAdd(int8_t op1, int8_t op2);
 int calc_overflowSub(int8_t op1, int8_t op2);
 
-void printFlags(void);
+void callUpdates();
+
+void printFlags();
 
 
 int8_t add(int8_t op1, int8_t op2);
