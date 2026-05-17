@@ -12,6 +12,8 @@ typedef struct {
     int8_t R1;        
     int8_t R2;         
     int8_t immediate;   
+    int8_t R1_val;
+    int8_t R2_val;
 } Instruction;
 
 extern Instruction* decoded_inst;

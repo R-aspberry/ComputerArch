@@ -10,7 +10,7 @@ Instruction* FE = NULL;
 Instruction* DE = NULL;
 Instruction* EX = NULL; 
 
-// int register_last_written_to = -1; 
+int register_last_written_to = -1; 
 
 
 //must take care of data hazards using forwarding or stall (in ldr we wb).. example if ldr r1 6 ,, add r1 r2 ,, r1 src in 1st but dest in 2nd
@@ -18,6 +18,9 @@ Instruction* EX = NULL;
 //when i am executing the 2nd, check if my src is the same as the dest of the 1st
 //if yes take the value directly from alu instead of waiting for exec
 //in alu make getForwardValue and call it whenever this happens
+
+//str r1 6   mem[6]=r1     ex
+//ldr r1 6   r1=mem[6]     de takes old value
 
 void flush(){
     printf("[Pipeline] Flushing pipeline stages...\n");
@@ -39,11 +42,7 @@ void flush(){
 }
 
 void excuteFile(char* fileName) {
-    init_memory();
-    init_register_file();
-
-    parse_assembly_file(fileName);
-
+    
     printf("Starting memory execution...\n");
   
     int cycle = 0;
@@ -106,9 +105,10 @@ void execute_instruction(Instruction* instruction) {
     printf("[Execute] Instruction Details -> Opcode: %d, R1: %d, R2: %d, Immediate: %d\n", 
            opcode, instruction->R1, instruction->R2, instruction->immediate);
 
-    // if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_MOVI || opcode == OP_ANDI ||opcode == OP_EOR || opcode == OP_SLC || opcode == OP_SRC || opcode == OP_LDR ) {
-    //     register_last_written_to = instruction->R1;
-    // } 
+     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_MOVI || opcode == OP_ANDI ||opcode == OP_EOR || 
+        opcode == OP_SLC || opcode == OP_SRC || opcode == OP_LDR || opcode == OP_STR) {
+         register_last_written_to = instruction->R1;
+     } 
 
     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_EOR) {
         printf("---ALU operation---\n");

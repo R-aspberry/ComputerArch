@@ -20,6 +20,8 @@ void decode_instruction(Instruction* instruction) {
     instruction->R1 = (instruction->instruction >> 6) & 0x3F; // Extract the middle 6 bits for R1
     instruction->R2 = instruction->instruction & 0x3F; // Extract the last 6 bits for R2
     instruction->immediate = instruction->instruction & 0x3F; // Extract the last 6 bits for immediate value
+    instruction->R1_val = read_gprs(instruction->R1); // Read the value of R1 from the register file
+    instruction->R2_val = read_gprs(instruction->R2); // Read the value of R2 from the register file
     //instruction->stage = 2; // Set the stage to 2 (Decode stage)
     instruction->instruction = instruction->instruction; // Store the original instruction for later use in execution stage
 }

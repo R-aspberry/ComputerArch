@@ -83,7 +83,7 @@ void increment_pc() {
 }
 
 void increment_pc_spec(int8_t offset) {
-    increment_pc(); // Move to the next instruction first       i think no need for this bcuz happens in fetch
+    //increment_pc(); // Move to the next instruction first       i think no need for this bcuz happens in fetch
     rf->PC += offset;
     printf("PC incremented by offset %d. New PC: %d\n", offset, rf->PC);
 }
