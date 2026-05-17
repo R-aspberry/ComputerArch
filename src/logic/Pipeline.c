@@ -10,9 +10,13 @@ Instruction* FE = NULL;
 Instruction* DE = NULL;
 Instruction* EX = NULL; 
 
+int8_t value_last_written = 0;
+int8_t value_last_written_2 = 0;
+
 int register_last_written_to = -1;
 // int memory_last_written_to = -1;
-int8_t value_last_written = 0; 
+int register_last_written_2 = -1; 
+int flush_flag = 0; // Flag to indicate if a flush is needed due to a branch
 
 
 //must take care of data hazards using forwarding or stall (in ldr we wb).. example if ldr r1 6 ,, add r1 r2 ,, r1 src in 1st but dest in 2nd
@@ -25,7 +29,7 @@ int8_t value_last_written = 0;
 //ldr r1 6   r1=mem[6]     de takes old value
 
 void flush(){
-    printf("[Pipeline] Flushing pipeline stages...\n");
+    printf("Flushing pipeline stages...\n");
     if(FE != NULL){
         printf("[Flushing] Freeing FE stage instruction memory...\n");
         free(FE);
@@ -41,6 +45,11 @@ void flush(){
         free(EX);
         EX = NULL;
     }
+    register_last_written_to = -1;
+    register_last_written_2 = -1;
+    value_last_written = 0;
+    value_last_written_2 = 0;
+    flush_flag = 1;
 }
 
 void excuteFile() {
@@ -103,6 +112,10 @@ void excuteFile() {
         } 
 
         printf("Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...\n");
+        if (flush_flag) {
+            printf("Flush flag is set. Clearing DE and EX stages without shifting FE.\n");
+            flush_flag = 0; // Reset the flush flag after handling
+        } else {
         EX = DE;
         DE = FE;
         FE = NULL;
@@ -113,6 +126,8 @@ void excuteFile() {
 
     printf("[Pipeline] Exiting excuteMemory(). Execution complete.\n");
 }
+}
+
 
 void execute_instruction(Instruction* instruction) {
     //printf("Entering execute_instruction()...\n");
@@ -164,8 +179,9 @@ void execute_instruction(Instruction* instruction) {
         if(val1 == 0) {
             printf("Branch condition MET (R%d == 0). Branching by immediate: %d\n", instruction->R1, instruction->immediate);
             increment_pc_spec(instruction->immediate);
+
             flush();
-        } else {
+        } else {  //not equal
             printf("Branch condition FAILED (R%d != 0). No branch taken.\n", instruction->R1);
         }
     }
@@ -237,24 +253,32 @@ void execute_instruction(Instruction* instruction) {
     }
     else if(opcode == OP_BR) {
          printf("Executing BR (Unconditional Branch) instruction...\n");
-         uint8_t val1 = (uint8_t)instruction->R1_val;
-         uint8_t val2 = (uint8_t)instruction->R2_val;
+         uint8_t val1 = (uint8_t)read_gprs(instruction->R1);
+         uint8_t val2 = (uint8_t)read_gprs(instruction->R2);
 
          printf("register last written to: R%d, R1: %d, R2: %d\n", register_last_written_to, instruction->R1, instruction->R2);
 
-         if(instruction->R1 == register_last_written_to){
+         if(instruction->R1 == register_last_written_to ){
              val1 = value_last_written;
              printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_to);
          }
-         if(instruction->R2 == register_last_written_to){
+         if(instruction->R2 == register_last_written_to ){
              val2 = value_last_written;
              printf("Forwarding value %d to R%d from previous instruction.\n", val2, register_last_written_to);
          }
+         if (instruction->R1 == register_last_written_2){
+             val1 = value_last_written_2;
+             printf("Forwarding value %d to R%d from previous instruction.\n", val1, register_last_written_2);
+         }
+            if (instruction->R2 == register_last_written_2){
+                val2 = value_last_written_2;
+                printf("Forwarding value %d to R%d from previous instruction.\n", val2, register_last_written_2);
+            }
          printf("Branching to address formed by R%d: %d and R%d: %d\n", instruction->R1, val1, instruction->R2, val2);
          printf("Current PC: %d\n", rf->PC);
          printf("PC updated to new branch target address: %d\n", rf->PC);
-         //set_pc(((uint16_t)val1 << 8) | val2);
-         //set_pc(((uint16_t)val1 << 8) | (uint8_t)val2);
+        // set_pc(((uint16_t)val1 << 8) | val2);
+        set_pc(((uint16_t)val1 << 8) | (uint8_t)val2);
          flush();
      }
     else {
@@ -264,8 +288,11 @@ void execute_instruction(Instruction* instruction) {
     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_MOVI || opcode == OP_ANDI ||opcode == OP_EOR || 
         opcode == OP_SLC || opcode == OP_SRC || opcode == OP_LDR ) {
         printf("laila");
+        register_last_written_2 = register_last_written_to;
         register_last_written_to = instruction->R1;
+        value_last_written_2 = value_last_written;
         value_last_written = read_gprs(instruction->R1);
+
      } else {
          register_last_written_to = -1; // No register written
      }
@@ -275,6 +302,8 @@ void execute_instruction(Instruction* instruction) {
     //  } else {
     //      memory_last_written_to = -1; // No memory address written
     //  }
+
+
     printf("Finished Execution\n");
 }
 
