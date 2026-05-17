@@ -1,0 +1,12 @@
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.o
+*.out
+*.obj
+main
+Parser
+test_program
+test_main
+test_pipeline

@@ -25,6 +25,7 @@ void update_s(int value);
 void update_z(int value);
 
 void increment_pc(void);
+void increment_pc_spec(int8_t  offset);
 void set_pc(int16_t new_pc);
 
 // uint8_t get_sreg(void);  //if we need it in prinfing 
