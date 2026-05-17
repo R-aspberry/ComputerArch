@@ -1,9 +1,4 @@
-// File reader & bit-concatenator
-// ...implementation details...
 #include "parser.h"
-//#include "../hardware/memory.h"
-
-//extern struct HardwareMemory* mem;
 
 int get_opcode(const char* op) {
     if (strcmp(op, "ADD") == 0) return OP_ADD;
