@@ -1,6 +1,6 @@
 #include <stdint.h>
 #include <stdio.h>
-#include "../hardware/registerFile.h"
+#include "alu.h"
 
 int zeroFlag = 0;
 int negativeFlag = 0;
@@ -8,12 +8,15 @@ int overflow = 0;
 int carry = 0;
 int sign = 0;
 
-void callUpdates(){   // only updates when changes
+void callUpdates(){   
     update_z(zeroFlag);
     update_n(negativeFlag);
     update_v(overflow);
     update_c(carry);
     update_s(sign);
+
+    printFlags();
+    print_sreg();
 }   
 
 int calc_overflowAdd(int8_t op1, int8_t op2){
@@ -61,7 +64,7 @@ int8_t subtract(int8_t op1, int8_t op2){
     zeroFlag = (result == 0);
     negativeFlag = (result < 0);
     overflow = calc_overflowSub(op1, op2);
-    carry = ((uint8_t)op1 < (uint8_t)op2); //NO CARRY IN SUBTRACTION, CARRY FLAG IS BORROW FLAG
+    //carry = ((uint8_t)op1 < (uint8_t)op2); //NO CARRY IN SUBTRACTION, CARRY FLAG IS BORROW FLAG
     sign = negativeFlag ^ overflow;
     callUpdates();
 
@@ -95,7 +98,7 @@ int8_t eor(int8_t op1, int8_t op2){
     return (int8_t)result;
 }
 
-int8_t shl_circ(int8_t op, int shift) {
+int8_t shl_circ(int8_t op, int shift) {    //not sure of them rasy wag3ani bas ektana3t shwaya
     shift = shift % 8;
     if (shift < 0) {
         shift += 8; 

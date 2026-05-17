@@ -3,6 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include "../hardware/memory.h"
+#include "../hardware/registerFile.h"
+#include "alu.h"
+#include "decoder.h"
 
 #define OP_ADD  0
 #define OP_SUB  1
@@ -19,6 +23,11 @@
            
 
 
+void excuteFile(char* fileName);
+void execute_instruction(Instruction * instruction);
+int8_t perform_alu_operation(uint8_t opcode, int8_t R1, int8_t R2);
+void flush();
+ 
 
 
 #endif

@@ -73,7 +73,7 @@ void print_binary(uint16_t value, int bits) {
 
 void print_memory() {
     printf("Instruction Memory:\n");
-    int entries_per_row_inst = 3; 
+    int entries_per_row_inst = 5; 
     for (int i = 0; i < 1024; i++) {
         printf("[0x%03X - %4d] ", i, i);
         print_binary(mem->instruction_memory[i], 16);
@@ -86,7 +86,7 @@ void print_memory() {
     if (1024 % entries_per_row_inst != 0) printf("\n");
     
     printf("\nData Memory:\n");
-    int entries_per_row_data = 4;
+    int entries_per_row_data = 6;
     for (int i = 0; i < 2048; i++) {
         printf("[0x%03X - %4d] ", i, i);
         print_binary((uint8_t)mem->data_memory[i], 8); 

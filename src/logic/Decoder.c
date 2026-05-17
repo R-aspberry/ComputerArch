@@ -8,7 +8,7 @@ Instruction* fetch_instruction() {
         return NULL;
     }
         Instruction* inst = malloc(sizeof( Instruction));
-        inst->stage = 1;
+        //inst->stage = 1;
         inst->instruction = instruction;
         increment_pc(); // Increment the program counter to point to the next instruction
     return inst;
@@ -20,6 +20,6 @@ void decode_instruction(Instruction* instruction) {
     instruction->R1 = (instruction->instruction >> 6) & 0x3F; // Extract the middle 6 bits for R1
     instruction->R2 = instruction->instruction & 0x3F; // Extract the last 6 bits for R2
     instruction->immediate = instruction->instruction & 0x3F; // Extract the last 6 bits for immediate value
-    instruction->stage = 2; // Set the stage to 2 (Decode stage)
+    //instruction->stage = 2; // Set the stage to 2 (Decode stage)
     instruction->instruction = instruction->instruction; // Store the original instruction for later use in execution stage
 }

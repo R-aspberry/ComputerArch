@@ -56,6 +56,7 @@ void update_n(int n) {
     } else {
         rf->SREG &= ~(1 << 2); // Clear bit 2
     }
+    
 }
 
 void update_s(int s) {
@@ -64,6 +65,7 @@ void update_s(int s) {
     } else {
         rf->SREG &= ~(1 << 1); // Clear bit 1
     }
+    
 }
 
 void update_z(int z) {
@@ -72,17 +74,45 @@ void update_z(int z) {
     } else {
         rf->SREG &= ~(1 << 0); // Clear bit 0
     }
+    
 }
 
 void increment_pc() {
     rf->PC += 1;
+    printf("PC incremented. New PC: %d\n", rf->PC);
 }
 
 void increment_pc_spec(int8_t offset) {
-    increment_pc(); // Move to the next instruction first
+    increment_pc(); // Move to the next instruction first       i think no need for this bcuz happens in fetch
     rf->PC += offset;
+    printf("PC incremented by offset %d. New PC: %d\n", offset, rf->PC);
 }
 
 void set_pc(int16_t new_pc) {
     rf->PC = new_pc;
+    printf("PC set to new value because of branch: %d\n", rf->PC);
+}
+
+void print_all_registers() {
+    printf("General Purpose Registers:\n");
+
+    for (int i = 0; i < 64; i++) {
+        printf("R%-2d: %-4d\t", i, rf->GPRS[i]);
+        if ((i + 1) % 10 == 0) {
+            printf("\n");
+        }
+    }
+    printf("\nStatus Register (SREG): ");
+    for (int i = 7; i >= 0; i--) {
+        printf("%d", (rf->SREG >> i) & 1);
+    }
+    printf("\nProgram Counter (PC): %d\n", rf->PC);
+}
+
+void print_sreg() {
+    printf("Status Register (SREG): ");
+    for (int i = 7; i >= 0; i--) {
+        printf("%d", (rf->SREG >> i) & 1);
+    }
+    printf("\n");
 }

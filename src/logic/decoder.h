@@ -1,13 +1,12 @@
 #ifndef DECODER_H
 #define DECODER_H
 
-#include "pipeline.h"
 #include "../hardware/memory.h"
 #include "../hardware/registerFile.h"
 
 
 typedef struct {
-    int stage;
+    //int stage;
     int16_t instruction;
     uint8_t opcode;     
     int8_t R1;        

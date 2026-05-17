@@ -2,8 +2,8 @@
 #define ALU_H
 
 #include <stdint.h>
+#include "../hardware/registerFile.h"
 
-// WHYYYY not just set the flags 3ala tool???
 extern int zeroFlag;
 extern int negativeFlag;
 extern int overflow;
