@@ -15,7 +15,7 @@ void init_register_file() {
 
 void write_gprs(int index, int8_t value) {
     if (index < 0 || index > 63) {
-        printf("Error: Register index %d out of bounds.\n", index);
+        gui_log("Error: Register index %d out of bounds.\n", index);
         return;
     }
     
@@ -28,7 +28,7 @@ void write_gprs(int index, int8_t value) {
 
 int8_t read_gprs(int index) {
     if (index < 0 || index > 63) {
-        printf("Error: Register index %d out of bounds.\n", index);
+        gui_log("Error: Register index %d out of bounds.\n", index);
         return 0;
     }
     return rf->GPRS[index];
@@ -79,18 +79,18 @@ void update_z(int z) {
 
 void increment_pc() {
     rf->PC += 1;
-    printf("PC incremented. New PC: %d\n", rf->PC);
+    gui_log("PC incremented. New PC: %d\n", rf->PC);
 }
 
 void increment_pc_spec(int8_t offset) {
     //increment_pc(); // Move to the next instruction first       i think no need for this bcuz happens in fetch
     rf->PC += offset;
-    printf("PC incremented by offset %d. New PC: %d\n", offset, rf->PC);
+    gui_log("PC incremented by offset %d. New PC: %d\n", offset, rf->PC);
 }
 
 void set_pc(int16_t new_pc) {
     rf->PC = new_pc;
-    printf("PC set to new value because of branch: %d\n", rf->PC);
+    gui_log("PC set to new value because of branch: %d\n", rf->PC);
 }
 
 void print_all_registers() {
@@ -109,10 +109,22 @@ void print_all_registers() {
     printf("\nProgram Counter (PC): %d\n", rf->PC);
 }
 
+// void print_sreg() {
+//     gui_log("Status Register (SREG): ");
+//     for (int i = 7; i >= 0; i--) {
+//         gui_log("%d", (rf->SREG >> i) & 1);
+//     }
+//     gui_log("\n");
+// }
+
 void print_sreg() {
-    printf("Status Register (SREG): ");
+    char sreg_str[9];  // 8 bits + null terminator
+
     for (int i = 7; i >= 0; i--) {
-        printf("%d", (rf->SREG >> i) & 1);
+        sreg_str[7 - i] = ((rf->SREG >> i) & 1) ? '1' : '0';
     }
-    printf("\n");
+
+    sreg_str[8] = '\0';
+
+    gui_log("Status Register (SREG): %s\n", sreg_str);
 }

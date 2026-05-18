@@ -7,6 +7,13 @@
 #include "../hardware/registerFile.h"
 #include "alu.h"
 #include "decoder.h"
+#include <stdbool.h>
+
+extern void gui_log(const char *format, ...);
+
+extern Instruction* FE;
+extern Instruction* DE;
+extern Instruction* EX;
 
 #define OP_ADD  0
 #define OP_SUB  1
@@ -23,7 +30,7 @@
            
 
 
-void excuteFile();
+extern bool execute_single_cycle();
 void execute_instruction(Instruction * instruction);
 int8_t perform_alu_operation(uint8_t opcode, int8_t R1, int8_t R2);
 void flush();

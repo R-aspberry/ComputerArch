@@ -37,7 +37,7 @@ int calc_overflowSub(int8_t op1, int8_t op2){
 }
 
 void printFlags() {
-    printf("ZF=%d NF=%d OF=%d CF=%d SF=%d\n",
+    gui_log("ZF=%d NF=%d OF=%d CF=%d SF=%d\n",
            zeroFlag, negativeFlag, overflow, carry, sign);
 }
 

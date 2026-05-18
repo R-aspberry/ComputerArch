@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+extern void gui_log(const char *format, ...);
+
 struct RegisterFile {
     int8_t GPRS[64];   // 64 x 8-bit general purpose registers
     uint8_t SREG;       // Status register (5 bits used: C, V, N, S, Z)

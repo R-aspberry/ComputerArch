@@ -8,6 +8,8 @@
 #include <ctype.h>
 #include "../hardware/memory.h"
 
+extern void gui_log(const char *format, ...);
+
 #define OP_ADD  0
 #define OP_SUB  1
 #define OP_MUL  2

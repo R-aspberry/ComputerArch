@@ -62,16 +62,18 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
         
     file = fopen(filename, "r");
     if (file == NULL) {
-        printf("ERROR: Cannot open file '%s'\n", filename);
+        gui_log("ERROR: Cannot open file '%s'\n", filename);
         return -1;
     }
     
+    gui_log(">> Attempting to parse assembly file: %s\n", filename);
+
     while (fgets(line, sizeof(line), file) != NULL && address < 1024) {
         line[strcspn(line, "\n")] = '\0';
         remove_comments(line);
         trim_whitespace(line);
 
-        printf("Parsing instruction: '%s'\n", line);
+        gui_log("Parsing instruction: '%s'\n", line);
         
         if (strlen(line) == 0) {
             continue;
@@ -90,7 +92,7 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
         
         int opcode = get_opcode(opcode_str);
         if (opcode == -1) {
-            printf("WARNING: Unknown instruction '%s' at address %d\n", opcode_str, address);
+            gui_log("WARNING: Unknown instruction '%s' at address %d\n", opcode_str, address);
             continue;
         }
         
@@ -105,7 +107,7 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             int r1, r2;
             
             if (sscanf(args, "%3s %3s", reg1, reg2) != 2) {
-                printf("WARNING: Invalid R-format instruction at address %d\n", address);
+                gui_log("WARNING: Invalid R-format instruction at address %d\n", address);
                 continue;
             }
             
@@ -113,11 +115,11 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             r2 = get_register_number(reg2);
             
             if (r1 < 0 || r1 > 63) {
-                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
+                gui_log("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
                 continue;
             }
             if (r2 < 0 || r2 > 63) {
-                printf("WARNING: Invalid R2 register %s (must be R0-R63) at address %d\n", reg2, address);
+                gui_log("WARNING: Invalid R2 register %s (must be R0-R63) at address %d\n", reg2, address);
                 continue;
             }
             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;   //binary instr now contains the opcode and r1
@@ -132,14 +134,14 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             int r1;
             
             if (sscanf(args, "%3s %d", reg1, &imm) != 2) {
-                printf("WARNING: Invalid I-format instruction at address %d\n", address);
+                gui_log("WARNING: Invalid I-format instruction at address %d\n", address);
                 continue;
             }
             
             r1 = get_register_number(reg1);
             
             if (r1 < 0 || r1 > 63) {
-                printf("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
+                gui_log("WARNING: Invalid R1 register %s (must be R0-R63) at address %d\n", reg1, address);
                 continue;
             }
             
@@ -155,7 +157,7 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
     }
     
     fclose(file);
-    printf("\nParsed %d instructions successfully\n \n", instructionCount);
+    gui_log("\nParsed %d instructions successfully\n \n", instructionCount);
     return instructionCount;
 }
 /*

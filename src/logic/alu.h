@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include "../hardware/registerFile.h"
 
+extern void gui_log(const char *format, ...);
+
 extern int zeroFlag;
 extern int negativeFlag;
 extern int overflow;

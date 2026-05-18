@@ -4,6 +4,7 @@
 #include "../hardware/memory.h"
 #include "../hardware/registerFile.h"
 
+extern void gui_log(const char *format, ...);
 
 #define OP_ADD  0
 #define OP_SUB  1

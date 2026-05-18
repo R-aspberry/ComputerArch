@@ -6,6 +6,8 @@
 #define INSTRUCTION_MEMORY_SIZE 1024
 #define DATA_MEMORY_SIZE 2048
 
+extern void get_binary_string(uint16_t value, int bits, char* buffer);
+extern void gui_log(const char *format, ...);
 
 struct HardwareMemory {
     uint16_t instruction_memory[1024];  // 1024 x 16-bit instructions
