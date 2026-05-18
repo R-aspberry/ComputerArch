@@ -22,6 +22,7 @@ extern void gui_log(const char *format, ...);
 #define OP_SRC  9
 #define OP_LDR  10
 #define OP_STR  11
+#define OP_HLT  15
 
 #define OPCODE_SHIFT 12
 #define R1_SHIFT     6

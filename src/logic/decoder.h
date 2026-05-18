@@ -18,9 +18,9 @@ extern void gui_log(const char *format, ...);
 #define OP_SRC  9
 #define OP_LDR  10
 #define OP_STR  11
+#define OP_HLT  15
 
 typedef struct {
-    //int stage;
     int16_t instruction;
     uint8_t opcode;     
     int8_t R1;        

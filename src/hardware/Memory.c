@@ -5,7 +5,6 @@
 
 struct HardwareMemory* mem = NULL;
 
-// New helper function to create binary strings for the GUI
 void get_binary_string(uint16_t value, int bits, char* buffer) {
     for (int i = 0; i < bits; i++) {
         buffer[i] = ((value >> (bits - 1 - i)) & 1) ? '1' : '0';
@@ -51,19 +50,18 @@ void init_memory(void) {
 // }
 
 uint16_t read_instruction(uint16_t address) {
-    if (address >= 1024 || address < 0) return 0;
-    
-    char bin_str[17];
-    get_binary_string(mem->instruction_memory[address], 16, bin_str);
-    
-    if(mem->instruction_memory[address] == 0) {
-        gui_log("No instruction found at memory address %d value read: %s\n", address, bin_str);
-    } else {
-        gui_log("Instruction %s read from memory address %d\n", bin_str, address);
+    if (address >= 1024 || address < 0) {
+        gui_log("Error: Instruction address %d out of bounds (0-1023)\n", address);
+        return 0;
     }
+    else{
+        char bin_str[17];
+        get_binary_string(mem->instruction_memory[address], 16, bin_str);
+        gui_log("Instruction %s read from memory address %d \n", bin_str, address);
+    }
+
     return mem->instruction_memory[address];
 }
-
 // // void write_instruction(uint16_t address, uint16_t value) {
 //     if (address >= 1024 || address < 0) {
 //         gui_log("Error: Instruction address %d out of bounds (0-1023)\n", address);
@@ -127,33 +125,33 @@ void print_binary(uint16_t value, int bits) {
     gui_log("%s", binary_str);
 }
 
-void print_memory() {
-    printf("Instruction Memory:\n");
-    int entries_per_row_inst = 5; 
-    for (int i = 0; i < 1024; i++) {
-        printf("[0x%03X - %4d] ", i, i);
-        print_binary(mem->instruction_memory[i], 16);
-        printf("   "); 
+// void print_memory() {
+//     printf("Instruction Memory:\n");
+//     int entries_per_row_inst = 5; 
+//     for (int i = 0; i < 1024; i++) {
+//         printf("[0x%03X - %4d] ", i, i);
+//         print_binary(mem->instruction_memory[i], 16);
+//         printf("   "); 
         
-        if ((i + 1) % entries_per_row_inst == 0) {
-            printf("\n");
-        }
-    }
-    if (1024 % entries_per_row_inst != 0) printf("\n");
+//         if ((i + 1) % entries_per_row_inst == 0) {
+//             printf("\n");
+//         }
+//     }
+//     if (1024 % entries_per_row_inst != 0) printf("\n");
     
-    printf("\nData Memory:\n");
-    int entries_per_row_data = 6;
-    for (int i = 0; i < 2048; i++) {
-        printf("[0x%03X - %4d] ", i, i);
-        print_binary((uint8_t)mem->data_memory[i], 8); 
-        printf("   "); 
+//     printf("\nData Memory:\n");
+//     int entries_per_row_data = 6;
+//     for (int i = 0; i < 2048; i++) {
+//         printf("[0x%03X - %4d] ", i, i);
+//         print_binary((uint8_t)mem->data_memory[i], 8); 
+//         printf("   "); 
         
-        if ((i + 1) % entries_per_row_data == 0) {
-            printf("\n");
-        }
-    }
-    if (2048 % entries_per_row_data != 0) printf("\n");
-}
+//         if ((i + 1) % entries_per_row_data == 0) {
+//             printf("\n");
+//         }
+//     }
+//     if (2048 % entries_per_row_data != 0) printf("\n");
+// }
 
 /*
 int main()

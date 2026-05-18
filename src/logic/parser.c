@@ -13,6 +13,7 @@ int get_opcode(const char* op) {
     if (strcmp(op, "SRC") == 0) return OP_SRC;
     if (strcmp(op, "LDR") == 0) return OP_LDR;
     if (strcmp(op, "STR") == 0) return OP_STR;
+    if (strcmp(op, "HLT") == 0) return OP_HLT;
     return -1;
 }
 
@@ -54,7 +55,7 @@ void normalize_separators(char* str) {
     }
 }
 
-int parse_assembly_file(const char* filename) {   //maybe pass the instruction mem as a parameter 
+int parse_assembly_file(const char* filename) {  
     FILE* file;
     char line[256];
     int address = 0;
@@ -65,20 +66,19 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
         gui_log("ERROR: Cannot open file '%s'\n", filename);
         return -1;
     }
-    
-    gui_log(">> Attempting to parse assembly file: %s\n", filename);
+
+    gui_log(">> Parsing assembly file: %s\n", filename);
+
 
     while (fgets(line, sizeof(line), file) != NULL && address < 1024) {
         line[strcspn(line, "\n")] = '\0';
         remove_comments(line);
         trim_whitespace(line);
 
-        gui_log("Parsing instruction: '%s'\n", line);
         
         if (strlen(line) == 0) {
             continue;
         }
-        //leh ma syntax error w 5alas ??!!
         for (int i = 0; line[i]; i++) {
             line[i] = toupper(line[i]);
         }
@@ -95,7 +95,12 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             gui_log("WARNING: Unknown instruction '%s' at address %d\n", opcode_str, address);
             continue;
         }
-        
+        if(opcode == OP_HLT) {
+            gui_log("HLT instruction parsed at address %d. No more instructions will be parsed.\n", address);
+            write_instruction(address, (OP_HLT << OPCODE_SHIFT)); // Write HLT instruction to memory
+            instructionCount++;
+            break;
+        }
         uint16_t binary_instruction = 0;
         binary_instruction |= (opcode & 0x0F) << OPCODE_SHIFT;  //4 bits for opcode and the rest are zeroes
         
@@ -124,6 +129,8 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             }
             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;   //binary instr now contains the opcode and r1
             binary_instruction |= (r2 & 0x3F);   // now contains everything
+            gui_log("Parsing instruction: '%s'\n", line);
+
         }
         // I-Format: MOVI, BEQZ, ANDI, SLC, SRC, LDR, STR
         else if (opcode == OP_MOVI || opcode == OP_BEQZ || opcode == OP_ANDI || 
@@ -149,6 +156,8 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             
             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
             binary_instruction |= (imm6 & 0x3F);
+            gui_log("Parsing instruction: '%s'\n", line);
+
         }
         
         write_instruction(address, binary_instruction);
