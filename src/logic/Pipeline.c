@@ -11,6 +11,8 @@
  Instruction* DE = NULL;
  Instruction* EX = NULL; 
 
+extern int cycle = 0;
+
 int register_last_written_to = -1;
 // int register_last_written_to_2 = -1;
 // int8_t value_last_written_2 = 0;
@@ -51,7 +53,7 @@ bool execute_single_cycle() {
     
     gui_log("Starting Execution...\n");
   
-    int cycle = 0;
+    
 
         gui_log("\n --- New Clock Cycle %d---\n", cycle++);
         gui_log("Current PC: %d\n", rf->PC);
@@ -128,10 +130,10 @@ bool execute_single_cycle() {
            
         } 
 
-        gui_log("Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...\n");
+        gui_log("Shifting pipeline stages (EX <- DE, DE <- FE)...\n");
         EX = DE;
         DE = FE;
-        FE = NULL;
+        //FE = NULL;
 
     return true;
 
