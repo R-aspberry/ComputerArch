@@ -10,7 +10,9 @@ Instruction* fetch_instruction() {
         Instruction* inst = malloc(sizeof( Instruction));
         //inst->stage = 1;
         inst->instruction = instruction;
+        inst->original_pc = rf->PC ;
         increment_pc(); // Increment the program counter to point to the next instruction
+         // Store the original PC for use in branch instructions
     return inst;
 }
 

@@ -27,6 +27,7 @@ typedef struct {
     int8_t immediate;   
     int8_t R1_val;
     int8_t R2_val;
+    int16_t original_pc;
 } Instruction;
 
 extern Instruction* decoded_inst;
