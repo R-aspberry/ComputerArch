@@ -19,7 +19,6 @@
 #define OP_STR  11
 
 typedef struct {
-    //int stage;
     int16_t instruction;
     uint8_t opcode;     
     int8_t R1;        

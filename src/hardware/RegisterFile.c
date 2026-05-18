@@ -82,15 +82,9 @@ void increment_pc() {
     printf("PC incremented. New PC: %d\n", rf->PC);
 }
 
-void increment_pc_spec(int8_t offset) {
-    //increment_pc(); // Move to the next instruction first       i think no need for this bcuz happens in fetch
-    rf->PC += offset;
-    printf("PC incremented by offset %d. New PC: %d\n", offset, rf->PC);
-}
-
 void set_pc(int16_t new_pc) {
     rf->PC = new_pc;
-    printf("PC set to new value because of branch: %d\n", rf->PC);
+    printf("PC set to new value: %d\n", rf->PC);
 }
 
 void print_all_registers() {

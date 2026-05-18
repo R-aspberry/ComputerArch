@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
-#include <stdlib.h> // Included for free()
+#include <stdlib.h> 
 
 #include "pipeline.h"
 
@@ -12,21 +12,8 @@ Instruction* DE = NULL;
 Instruction* EX = NULL; 
 
 int register_last_written_to = -1;
-int register_last_written_to_2 = -1;
-int8_t value_last_written_2 = 0;
 int8_t value_last_written = 0; 
 
-int flush_flag = 0;
-
-
-//must take care of data hazards using forwarding or stall (in ldr we wb).. example if ldr r1 6 ,, add r1 r2 ,, r1 src in 1st but dest in 2nd
-//when 1st inst is in exec. the 2nd already finished decode and read the old value,, we want it to read the new one
-//when i am executing the 2nd, check if my src is the same as the dest of the 1st
-//if yes take the value directly from alu instead of waiting for exec
-//in alu make getForwardValue and call it whenever this happens
-
-//str r1 6   mem[6]=r1     ex
-//ldr r1 6   r1=mem[6]     de takes old value
 
 void flush(){
     printf("[Pipeline] Flushing pipeline stages...\n");
@@ -42,8 +29,6 @@ void flush(){
         printf("[Flushing] Freeing EX stage instruction memory...\n");
         EX = NULL;
     }
-    flush_flag = 1;
-
 }
 
 void excuteFile() {
@@ -118,7 +103,6 @@ void excuteFile() {
 }
 
 void execute_instruction(Instruction* instruction) {
-    //printf("Entering execute_instruction()...\n");
     
     if (instruction == NULL) {
         printf("[Execute] ERROR: Passed instruction is NULL!\n");
@@ -168,6 +152,8 @@ void execute_instruction(Instruction* instruction) {
             printf("Branch condition MET (R%d == 0). Branching by immediate: %d\n", instruction->R1, instruction->immediate);
             int16_t new_pc = instruction->original_pc + 1 + instruction->immediate; 
             set_pc(new_pc);
+            printf("Instruction's old pc: %d\n", instruction->original_pc);
+
             flush();
         } else {
             printf("Branch condition FAILED (R%d != 0). No branch taken.\n", instruction->R1);
@@ -254,10 +240,9 @@ void execute_instruction(Instruction* instruction) {
              val2 = value_last_written;
              printf("Forwarding value %d to R%d from previous instruction.\n", val2, register_last_written_to);
          }
-         printf("Branching to address formed by R%d: %d and R%d: %d\n", instruction->R1, val1, instruction->R2, val2);
+         printf("Branching to address formed by R%d: %d || R%d: %d\n", instruction->R1, val1, instruction->R2, val2);
          printf("Current PC: %d\n", rf->PC);
          printf("PC updated to new branch target address: %d\n", rf->PC);
-         //set_pc(((uint16_t)val1 << 8) | val2);
          set_pc(((uint16_t)val1 << 8) | (uint8_t)val2);
          flush();
      }
@@ -267,19 +252,12 @@ void execute_instruction(Instruction* instruction) {
     
     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_MOVI || opcode == OP_ANDI ||opcode == OP_EOR || 
         opcode == OP_SLC || opcode == OP_SRC || opcode == OP_LDR ) {
-        register_last_written_to_2 = register_last_written_to;
-        value_last_written_2 = value_last_written;
         register_last_written_to = instruction->R1;
         value_last_written = read_gprs(instruction->R1);
      } else {
          register_last_written_to = -1; // No register written
      }
-    //  if(opcode == OP_STR) {
-    //     memory_last_written_to = instruction->immediate;
-    //     value_last_written = read_gprs(instruction->R1);
-    //  } else {
-    //      memory_last_written_to = -1; // No memory address written
-    //  }
+  
     printf("Finished Execution\n");
 }
 

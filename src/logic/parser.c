@@ -54,7 +54,7 @@ void normalize_separators(char* str) {
     }
 }
 
-int parse_assembly_file(const char* filename) {   //maybe pass the instruction mem as a parameter 
+int parse_assembly_file(const char* filename) {
     FILE* file;
     char line[256];
     int address = 0;
@@ -70,13 +70,10 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
         line[strcspn(line, "\n")] = '\0';
         remove_comments(line);
         trim_whitespace(line);
-
-        printf("Parsing instruction: '%s'\n", line);
         
         if (strlen(line) == 0) {
             continue;
         }
-        //leh ma syntax error w 5alas ??!!
         for (int i = 0; line[i]; i++) {
             line[i] = toupper(line[i]);
         }
@@ -122,6 +119,8 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             }
             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;   //binary instr now contains the opcode and r1
             binary_instruction |= (r2 & 0x3F);   // now contains everything
+            printf("Parsing instruction: '%s'\n", line);
+
         }
         // I-Format: MOVI, BEQZ, ANDI, SLC, SRC, LDR, STR
         else if (opcode == OP_MOVI || opcode == OP_BEQZ || opcode == OP_ANDI || 
@@ -147,6 +146,8 @@ int parse_assembly_file(const char* filename) {   //maybe pass the instruction m
             
             binary_instruction |= (r1 & 0x3F) << R1_SHIFT;
             binary_instruction |= (imm6 & 0x3F);
+                    printf("Parsing instruction: '%s'\n", line);
+
         }
         
         write_instruction(address, binary_instruction);

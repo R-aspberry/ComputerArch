@@ -17,7 +17,7 @@ void runAll(char* fileName){
 
 int main() {
 
-    runAll("test_program.asm"); 
+    runAll("program_test.txt"); 
     return 0;
 }
 
