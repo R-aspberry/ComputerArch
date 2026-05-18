@@ -28,11 +28,6 @@ uint16_t read_instruction(uint16_t address) {
         printf("Error: Instruction address %d out of bounds (0-1023)\n", address);
         return 0;
     }
-    if(mem->instruction_memory[address] == 0) {
-        printf("No instruction found at memory address %d value read: ", address);
-        print_binary(mem->instruction_memory[address], 16);
-        printf("\n");
-    } 
     else {
     printf("Instruction ");
     print_binary(mem->instruction_memory[address], 16);

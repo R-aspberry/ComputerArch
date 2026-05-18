@@ -13,6 +13,7 @@ int get_opcode(const char* op) {
     if (strcmp(op, "SRC") == 0) return OP_SRC;
     if (strcmp(op, "LDR") == 0) return OP_LDR;
     if (strcmp(op, "STR") == 0) return OP_STR;
+    if (strcmp(op, "HLT") == 0) return OP_HLT;
     return -1;
 }
 
@@ -90,6 +91,12 @@ int parse_assembly_file(const char* filename) {
             printf("WARNING: Unknown instruction '%s' at address %d\n", opcode_str, address);
             continue;
         }
+        if(opcode == OP_HLT) {
+            printf("HLT instruction parsed at address %d. No more instructions will be parsed.\n", address);
+            write_instruction(address, (OP_HLT << OPCODE_SHIFT)); // Write HLT instruction to memory
+            instructionCount++;
+            break;
+        }
         
         uint16_t binary_instruction = 0;
         binary_instruction |= (opcode & 0x0F) << OPCODE_SHIFT;  //4 bits for opcode and the rest are zeroes
@@ -97,6 +104,7 @@ int parse_assembly_file(const char* filename) {
         // R-Format: ADD, SUB, MUL, EOR, BR
         if (opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || 
             opcode == OP_EOR || opcode == OP_BR) {
+
             
             char reg1[4], reg2[4];
             int r1, r2;

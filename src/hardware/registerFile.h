@@ -31,7 +31,5 @@ void set_pc(int16_t new_pc);
 void print_all_registers();
 void print_sreg();
 
-// uint8_t get_sreg(void);  //if we need it in prinfing 
-//getters for individual flags if we need them in printfing
 
 #endif

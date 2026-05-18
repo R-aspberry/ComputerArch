@@ -111,6 +111,11 @@ void execute_instruction(Instruction* instruction) {
 
     uint8_t opcode = instruction->opcode;
 
+    if(opcode == OP_HLT) {
+        printf("HLT instruction encountered. Halting execution.\n");
+        return ;
+    }
+
     if(opcode == OP_ADD || opcode == OP_SUB || opcode == OP_MUL || opcode == OP_EOR) {
 
         int8_t val1 = instruction->R1_val;
@@ -129,7 +134,10 @@ void execute_instruction(Instruction* instruction) {
         int result = perform_alu_operation(opcode, val1, val2);
         
         write_gprs(instruction->R1, result);
-        printf("Wrote result %d back to R%d\n", result, instruction->R1);
+    if (instruction->R1 != 0)  //we dont write to 0 register
+    {
+            printf("Wrote result %d back to R%d\n", result, instruction->R1);    }
+
     }
     else if(opcode == OP_MOVI) {
         printf("Executing MOVI instruction...\n");
@@ -230,7 +238,7 @@ void execute_instruction(Instruction* instruction) {
          uint8_t val1 = (uint8_t)instruction->R1_val;
          uint8_t val2 = (uint8_t)instruction->R2_val;
 
-         printf("register last written to: R%d, R1: %d, R2: %d\n", register_last_written_to, instruction->R1, instruction->R2);
+         printf("Register last written to: R%d, R1: %d, R2: %d\n", register_last_written_to, instruction->R1, instruction->R2);
 
          if(instruction->R1 == register_last_written_to){
              val1 = value_last_written;
@@ -242,7 +250,6 @@ void execute_instruction(Instruction* instruction) {
          }
          printf("Branching to address formed by R%d: %d || R%d: %d\n", instruction->R1, val1, instruction->R2, val2);
          printf("Current PC: %d\n", rf->PC);
-         printf("PC updated to new branch target address: %d\n", rf->PC);
          set_pc(((uint16_t)val1 << 8) | (uint8_t)val2);
          flush();
      }

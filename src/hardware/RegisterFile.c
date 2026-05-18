@@ -20,6 +20,7 @@ void write_gprs(int index, int8_t value) {
     }
     
     if (index == 0) {  //zero register stays 0
+        printf("Cannot modify the zero register.\n");
         return; 
     }
     

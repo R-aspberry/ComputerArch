@@ -52,8 +52,10 @@ Parsing instruction: 'MOVI R16 0'
 Instruction 0011010000000000 written to memory address 25 
 Parsing instruction: 'ADD  R16 R9'
 Instruction 0000010000001001 written to memory address 26 
+HLT instruction parsed at address 27. No more instructions will be parsed.
+Instruction 1111000000000000 written to memory address 27 
 
-Parsed 27 instructions successfully
+Parsed 28 instructions successfully
  
 Starting memory execution...
 
@@ -484,11 +486,10 @@ EX stage instruction: 0111010100010101
 Decoding instruction...
 Decoded instruction -> Opcode: 3, R15 (Value read from GPR): 0, Immediate: -9
 Executing BR (Unconditional Branch) instruction...
-register last written to: R21, R1: 20, R2: 21
+Register last written to: R21, R1: 20, R2: 21
 Forwarding value 25 to R21 from previous instruction.
 Branching to address formed by R20: 0 || R21: 25
 Current PC: 26
-PC updated to new branch target address: 26
 PC set to new value: 25
 [Pipeline] Flushing pipeline stages...
 [Flushing] Freeing FE stage instruction memory...
@@ -522,8 +523,9 @@ Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...
  --- New Clock Cycle 28---
 Current PC: 27
 Fetching instruction...
-No instruction found at memory address 27 value read: 0000000000000000
-FE stage is empty, will be skipped :).
+Instruction 1111000000000000 read from memory address 27 
+PC incremented. New PC: 28
+FE stage instruction: 1111000000000000
 DE stage instruction: 0000010000001001
 EX stage instruction: 0011010000000000
 Decoding instruction...
@@ -535,12 +537,14 @@ Finished Execution
 Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...
 
  --- New Clock Cycle 29---
-Current PC: 27
+Current PC: 28
 Fetching instruction...
-No instruction found at memory address 27 value read: 0000000000000000
+Instruction 0000000000000000 read from memory address 28 
 FE stage is empty, will be skipped :).
-DE stage is empty, will be skipped :).
+DE stage instruction: 1111000000000000
 EX stage instruction: 0000010000001001
+Decoding instruction...
+Decoded instruction -> Opcode: 15, R0 (Value read from GPR): 0, R0 (Value read from GPR): 0
 Forwarding value 0 to R16 from previous instruction.
 Performing ALU operation for opcode 0 with R16: 0 and R9: 1
 Executing ADD instruction... [ALU]
@@ -552,9 +556,19 @@ Finished Execution
 Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...
 
  --- New Clock Cycle 30---
-Current PC: 27
+Current PC: 28
 Fetching instruction...
-No instruction found at memory address 27 value read: 0000000000000000
+Instruction 0000000000000000 read from memory address 28 
+FE stage is empty, will be skipped :).
+DE stage is empty, will be skipped :).
+EX stage instruction: 1111000000000000
+HLT instruction encountered. Halting execution.
+Shifting pipeline stages (EX <- DE, DE <- FE, FE <- NULL)...
+
+ --- New Clock Cycle 31---
+Current PC: 28
+Fetching instruction...
+Instruction 0000000000000000 read from memory address 28 
 FE stage is empty, will be skipped :).
 DE stage is empty, will be skipped :).
 EX stage is empty, will be skipped :).
@@ -565,7 +579,7 @@ Instruction Memory:
 [0x00A -   10] 0011000101000111   [0x00B -   11] 1011000101000000   [0x00C -   12] 1010000110000000   [0x00D -   13] 0011000111000000   [0x00E -   14] 0100000111000010   
 [0x00F -   15] 0011001010100011   [0x010 -   16] 0011001011011000   [0x011 -   17] 0011001000000011   [0x012 -   18] 0011001001000001   [0x013 -   19] 0100001000000001   
 [0x014 -   20] 0000001000001001   [0x015 -   21] 0011010100000000   [0x016 -   22] 0011010101011001   [0x017 -   23] 0111010100010101   [0x018 -   24] 0011001111110111   
-[0x019 -   25] 0011010000000000   [0x01A -   26] 0000010000001001   [0x01B -   27] 0000000000000000   [0x01C -   28] 0000000000000000   [0x01D -   29] 0000000000000000   
+[0x019 -   25] 0011010000000000   [0x01A -   26] 0000010000001001   [0x01B -   27] 1111000000000000   [0x01C -   28] 0000000000000000   [0x01D -   29] 0000000000000000   
 [0x01E -   30] 0000000000000000   [0x01F -   31] 0000000000000000   [0x020 -   32] 0000000000000000   [0x021 -   33] 0000000000000000   [0x022 -   34] 0000000000000000   
 [0x023 -   35] 0000000000000000   [0x024 -   36] 0000000000000000   [0x025 -   37] 0000000000000000   [0x026 -   38] 0000000000000000   [0x027 -   39] 0000000000000000   
 [0x028 -   40] 0000000000000000   [0x029 -   41] 0000000000000000   [0x02A -   42] 0000000000000000   [0x02B -   43] 0000000000000000   [0x02C -   44] 0000000000000000   
@@ -1118,5 +1132,5 @@ R40: 0   	R41: 0   	R42: 0   	R43: 0   	R44: 0   	R45: 0   	R46: 0   	R47: 0   	
 R50: 0   	R51: 0   	R52: 0   	R53: 0   	R54: 0   	R55: 0   	R56: 0   	R57: 0   	R58: 0   	R59: 0   	
 R60: 0   	R61: 0   	R62: 0   	R63: 0   	
 Status Register (SREG): 00000000
-Program Counter (PC): 27
+Program Counter (PC): 28
 [Pipeline] Exiting excuteMemory(). Execution complete.
